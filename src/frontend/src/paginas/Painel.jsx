@@ -7,12 +7,13 @@ import Labirinto from '../componentes/Labirinto';
 import PainelDiagnosticoLogs from '../componentes/PainelDiagnosticoLogs';
 import { useTelemetria } from '../servicos/telemetriaWs';
 import { criarEstadoPainel, reduzirTelemetria } from '../servicos/painelTelemetria';
-import { listarCorridas, enviarLargadaRobo } from '../servicos/corridasApi';
+import { listarCorridas, enviarLargadaRobo, enviarGeometriaRobo } from '../servicos/corridasApi';
 import {
     NIVEIS,
     diagnosticarStatus,
     diagnosticarAnomaliasTelemetria,
     diagnosticarAcaoResolver,
+    diagnosticarAcaoGeometria,
     formatarTempoRelogio,
 } from '../servicos/diagnosticoLogs';
 import '../indicadores.css';
@@ -108,6 +109,7 @@ export default function Painel() {
     const [filtros, setFiltros] = useState({});
     const [enviandoLargada, setEnviandoLargada] = useState(false);
     const [feedbackLargada, setFeedbackLargada] = useState('');
+    const [enviandoGeometria, setEnviandoGeometria] = useState(false);
 
     useEffect(() => {
         const ctx = diagRef.current;
@@ -200,6 +202,34 @@ export default function Painel() {
         }
     }, [adicionarLogs, proximoIdLog, registrarWebhook]);
 
+    const acionarGeometria = useCallback(async (alvo = 'g') => {
+        setEnviandoGeometria(true);
+        setFeedbackLargada('');
+        try {
+            const resp = await enviarGeometriaRobo(alvo);
+            registrarWebhook('TX', 'POST /api/comandos/geometria', resp);
+            setFeedbackLargada(resp.enviado ? `Enviado (${resp.comando})` : 'Simulador');
+            adicionarLogs([diagnosticarAcaoGeometria({
+                sucesso: true,
+                comando: resp.comando,
+                geometria: resp.geometria || alvo,
+                modoSimulador: !resp.enviado,
+                detalhe: resp.detalhe,
+            }, proximoIdLog())]);
+        } catch (erro) {
+            registrarWebhook('TX', 'POST /api/comandos/geometria (ERRO)', { erro: erro.message });
+            setFeedbackLargada(erro.message);
+            adicionarLogs([diagnosticarAcaoGeometria({
+                sucesso: false,
+                comando: alvo === 'g' ? 'g' : alvo,
+                geometria: alvo,
+                detalhe: erro.message,
+            }, proximoIdLog())]);
+        } finally {
+            setEnviandoGeometria(false);
+        }
+    }, [adicionarLogs, proximoIdLog, registrarWebhook]);
+
     useEffect(() => {
         carregarHistorico(filtros);
     }, [estado.historico.length, filtros, carregarHistorico]);
@@ -236,6 +266,29 @@ export default function Painel() {
             <header className="painel-header">
                 <h1>PAINEL - MICROMOUSE</h1>
                 <div className="painel-header-acoes">
+                    <select
+                        className="select-header-geometria"
+                        data-testid="select-geometria"
+                        aria-label="Tipo de labirinto"
+                        value={pacote.labirinto || '4x4'}
+                        onChange={(e) => acionarGeometria(e.target.value)}
+                        disabled={!conectado || enviandoGeometria || pacote.status === 'MAPEANDO' || pacote.status === 'SPEED_RUN'}
+                        title="Selecionar geometria do labirinto (envia ao robô)"
+                    >
+                        <option value="4x4">4x4</option>
+                        <option value="8x4">8x4</option>
+                        <option value="12x4">12x4</option>
+                    </select>
+                    <button
+                        type="button"
+                        className="btn-header-discreto"
+                        data-testid="btn-alternar-geometria"
+                        onClick={() => acionarGeometria('g')}
+                        disabled={!conectado || enviandoGeometria || pacote.status === 'MAPEANDO' || pacote.status === 'SPEED_RUN'}
+                        title="Enviar comando 'g' para alternar o tipo de labirinto no robô"
+                    >
+                        {enviandoGeometria ? 'Enviando...' : 'Pista (g)'}
+                    </button>
                     <button
                         type="button"
                         className="btn-header-discreto"

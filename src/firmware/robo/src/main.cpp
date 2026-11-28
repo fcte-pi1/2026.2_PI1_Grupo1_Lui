@@ -90,7 +90,7 @@ void setup() {
     ciclo->iniciar((uint32_t)millis());
 
     Serial.println("Robo ligado. Estado: AGUARDANDO");
-    Serial.println("Comandos Serial/ESP-NOW: [k] largada | [g] alternar pista | [r] reiniciar | [s] parada de emergencia | [d] diagnostico rapido.");
+    Serial.println("Comandos Serial/ESP-NOW: [k] largada | [g] alternar pista | [j/l/n] 4x4/8x4/12x4 | [r] reiniciar | [s] emergencia | [d] diagnostico.");
 }
 
 static void imprimirDiagnostico() {
@@ -126,6 +126,12 @@ static void processarComando(char cmd) {
         ciclo->largadaRemota((uint32_t)millis());
     } else if (cmd == 'g' || cmd == 'G') {
         ciclo->alternarGeometria((uint32_t)millis());
+    } else if (cmd == 'j' || cmd == 'J') {
+        ciclo->selecionarGeometria(LAB_4X4, (uint32_t)millis());
+    } else if (cmd == 'l' || cmd == 'L') {
+        ciclo->selecionarGeometria(LAB_8X4, (uint32_t)millis());
+    } else if (cmd == 'n' || cmd == 'N') {
+        ciclo->selecionarGeometria(LAB_12X4, (uint32_t)millis());
     } else if (cmd == 'r' || cmd == 'R') {
         ciclo->reiniciarRemoto((uint32_t)millis());
     } else if (cmd == 's' || cmd == 'S' || cmd == ' ') {

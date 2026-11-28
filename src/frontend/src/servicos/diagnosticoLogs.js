@@ -228,3 +228,38 @@ export function diagnosticarAcaoResolver({ sucesso, detalhe = '', modoSimulador 
         dica: 'Software: rode o backend com TELEMETRIA_FONTE=serial e SERIAL_PORTA correta, e feche outros scripts/monitores usando a mesma porta USB.',
     });
 }
+
+export function diagnosticarAcaoGeometria(
+    { sucesso, comando = 'g', geometria = 'g', detalhe = '', modoSimulador = false },
+    id,
+) {
+    if (sucesso && !modoSimulador) {
+        const alvo = geometria === 'g' || geometria === 'alternar'
+            ? "alternância de labirinto ('g')"
+            : `labirinto ${geometria} ('${comando}')`;
+        return entrada(id, {
+            nivel: NIVEIS.ok,
+            dominio: 'software',
+            secundario: 'radio',
+            titulo: `Comando remoto '${comando}' enviado ao robô`,
+            detalhe: `Backend enviou ${alvo} pela serial do gateway ESP8266 -> broadcast ESP-NOW.`,
+            dica: 'A geometria só muda com o robô em AGUARDANDO; o próximo pacote de telemetria confirma a pista ativa.',
+        });
+    }
+    if (sucesso && modoSimulador) {
+        return entrada(id, {
+            nivel: NIVEIS.info,
+            dominio: 'software',
+            titulo: 'Modo simulador ativo',
+            detalhe: detalhe || 'Simulador em execução não troca geometria via gateway serial.',
+        });
+    }
+    return entrada(id, {
+        nivel: NIVEIS.critico,
+        dominio: 'software',
+        secundario: 'eletronica',
+        titulo: `Falha ao enviar troca de labirinto ('${comando}')`,
+        detalhe: detalhe || 'Não foi possível enviar o comando pela serial do gateway.',
+        dica: 'Software: confira TELEMETRIA_FONTE=serial, SERIAL_PORTA e se a porta USB do gateway está livre.',
+    });
+}

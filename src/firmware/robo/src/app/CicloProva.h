@@ -48,6 +48,25 @@ struct DependenciasProva {
     IRegistro* registro;
 };
 
+// Converte as leituras instantâneas válidas dos ToF para a máscara absoluta de paredes
+// dada a orientação do robô (prévia em AGUARDANDO e telemetria de bancada).
+inline uint8_t mascaraParedesToF(ISensoresToF& tof, Direcao orientacao, uint32_t agoraMs) {
+    uint8_t mask = 0;
+    const LeituraToF& tf = tof.frontal();
+    const LeituraToF& te = tof.esquerdo();
+    const LeituraToF& td = tof.direito();
+    if (tf.valida(agoraMs) && tf.distanciaMm() <= LIMIAR_PAREDE_MM) {
+        mask |= mascaraParede(direcaoAbsoluta(orientacao, LADO_FRENTE));
+    }
+    if (te.valida(agoraMs) && te.distanciaMm() <= LIMIAR_PAREDE_MM) {
+        mask |= mascaraParede(direcaoAbsoluta(orientacao, LADO_ESQUERDA));
+    }
+    if (td.valida(agoraMs) && td.distanciaMm() <= LIMIAR_PAREDE_MM) {
+        mask |= mascaraParede(direcaoAbsoluta(orientacao, LADO_DIREITA));
+    }
+    return mask;
+}
+
 class CicloProva {
 public:
     static const uint32_t PERIODO_CONTROLE_MS = 10;
@@ -82,10 +101,21 @@ public:
           causaUltimaFalha_(FALHA_NENHUMA),
           agoraMs_(0),
           bateriaMv_(0),
+          orientacaoAguardando_(DIR_LESTE),
+          mascaraFixaAguardando_(PAREDE_OESTE),
           pacotesEnviados_(0),
           pacotesInvalidos_(0) {
         memset(&ultimoPacote_, 0, sizeof(ultimoPacote_));
     }
+
+    // Ajusta orientação e paredes fixas exibidas durante a prévia em AGUARDANDO.
+    void definirPreviaAguardando(Direcao orientacao, uint8_t mascaraFixa) {
+        orientacaoAguardando_ = orientacao;
+        mascaraFixaAguardando_ = mascaraFixa;
+    }
+
+    Direcao orientacaoAguardando() const { return orientacaoAguardando_; }
+    uint8_t mascaraFixaAguardando() const { return mascaraFixaAguardando_; }
 
     // Chamar uma vez no setup(), com os drivers já iniciados.
     void iniciar(uint32_t agoraMs) {
@@ -156,6 +186,15 @@ public:
         agoraMs_ = agoraMs;
         if (estado_ != AGUARDANDO) return;
         proximaGeometria(agoraMs);
+        enviarTelemetria(agoraMs);
+    }
+
+    // Seleciona diretamente a geometria do labirinto quando em AGUARDANDO.
+    void selecionarGeometria(GeometriaLabirinto geo, uint32_t agoraMs) {
+        agoraMs_ = agoraMs;
+        if (estado_ != AGUARDANDO) return;
+        aplicarGeometria(geo, agoraMs);
+        enviarTelemetria(agoraMs);
     }
 
     // Reinicia para AGUARDANDO a partir de um estado terminal.
@@ -261,22 +300,19 @@ private:
         }
     }
 
-    void proximaGeometria(uint32_t agoraMs) {
-        GeometriaLabirinto geo = mapa_.getGeometria();
-        uint8_t piscadas;
-        if (geo == LAB_4X4) {
-            geo = LAB_8X4;
-            piscadas = 2;
-        } else if (geo == LAB_8X4) {
-            geo = LAB_12X4;
-            piscadas = 3;
-        } else {
-            geo = LAB_4X4;
-            piscadas = 1;
-        }
+    void aplicarGeometria(GeometriaLabirinto geo, uint32_t agoraMs) {
+        const uint8_t piscadas = (geo == LAB_4X4) ? 1 : (geo == LAB_8X4) ? 2 : 3;
         mapa_.setGeometria(geo);
         d_.led.piscar(corLed(0, 255, 255), piscadas, agoraMs);
         registrar(geo == LAB_4X4 ? "Geometria 4x4." : geo == LAB_8X4 ? "Geometria 8x4." : "Geometria 12x4.");
+    }
+
+    void proximaGeometria(uint32_t agoraMs) {
+        GeometriaLabirinto geo = mapa_.getGeometria();
+        if (geo == LAB_4X4) geo = LAB_8X4;
+        else if (geo == LAB_8X4) geo = LAB_12X4;
+        else geo = LAB_4X4;
+        aplicarGeometria(geo, agoraMs);
     }
 
     void darLargada(uint32_t agoraMs) {
@@ -559,8 +595,9 @@ private:
         if (estado_ == AGUARDANDO) {
             p.linha = 0;
             p.coluna = 0;
-            p.orientacao = (uint8_t)DIR_LESTE;
-            p.paredes = mapa_.getParedes(0, 0);
+            p.orientacao = (uint8_t)orientacaoAguardando_;
+            p.paredes = (uint8_t)((mapa_.getParedes(0, 0) & mascaraFixaAguardando_) |
+                                  mascaraParedesToF(d_.tof, orientacaoAguardando_, agoraMs));
         } else {
             navegador_.preencherPosicao(p);
         }
@@ -608,6 +645,8 @@ private:
     MotivoFalhaMovimento causaUltimaFalha_;
     uint32_t agoraMs_;
     uint16_t bateriaMv_;
+    Direcao orientacaoAguardando_;
+    uint8_t mascaraFixaAguardando_;
     TelemetriaPacket ultimoPacote_;
     uint32_t pacotesEnviados_;
     uint32_t pacotesInvalidos_;

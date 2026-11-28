@@ -48,12 +48,18 @@ static bool enderecoResponde(uint8_t addr) {
     return Wire.endTransmission() == 0;
 }
 
+static const uint16_t TOF_TIMEOUT_INIT_MS = 250;
+
 static bool inicializarSensorNoBarramento(VL53L0X& s, uint8_t enderecoNovo) {
     for (uint8_t tent = 0; tent < 2; tent++) {
+        s = VL53L0X();
         s.setBus(&Wire);
-        s.setTimeout(TOF_TIMEOUT_BIBLIOTECA_MS);
-        if (s.init()) {
-            s.setAddress(enderecoNovo);
+        s.setTimeout(TOF_TIMEOUT_INIT_MS);
+        // Reendereca antes do init() para evitar colisao em 0x29 durante calibracao interna.
+        s.setAddress(enderecoNovo);
+        delay(5);
+        if (enderecoResponde(enderecoNovo) && s.init()) {
+            s.setTimeout(TOF_TIMEOUT_BIBLIOTECA_MS);
             s.setMeasurementTimingBudget(TOF_ORCAMENTO_US);
             s.startContinuous();
             return true;
@@ -91,11 +97,12 @@ bool SensoresToF::iniciar() {
     uint8_t qtdFaltantes = 0;
     for (uint8_t i = 0; i < QTD_TOF_I2C; i++) {
         digitalWrite(PINOS_XSHUT[i], HIGH);
-        delay(20);
+        delay(25);
         const bool ok = enderecoResponde(ENDERECO_PADRAO_VL53) &&
                         inicializarSensorNoBarramento(sensoresI2C[i], ENDERECOS[i]);
         iniciado_[i] = ok;
         if (!ok) {
+            digitalWrite(PINOS_XSHUT[i], LOW);
             idxFaltante = (int8_t)i;
             qtdFaltantes++;
         }

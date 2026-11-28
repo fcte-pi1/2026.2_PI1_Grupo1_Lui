@@ -714,12 +714,49 @@ void test_largada_remota_inicia_prova_em_aguardando_e_ignora_em_outros_estados(v
     r.ciclo.largadaRemota(r.t);
     TEST_ASSERT_EQUAL(CONCLUIDO, r.ciclo.estado());
 
-    // Reinício remoto devolve ao estado AGUARDANDO e permite alternar geometria.
+    // Reinício remoto devolve ao estado AGUARDANDO e permite alternar/selecionar geometria.
     r.ciclo.reiniciarRemoto(r.t);
     TEST_ASSERT_EQUAL(AGUARDANDO, r.ciclo.estado());
     TEST_ASSERT_EQUAL(LAB_4X4, r.ciclo.mapa().getGeometria());
     r.ciclo.alternarGeometria(r.t);
     TEST_ASSERT_EQUAL(LAB_8X4, r.ciclo.mapa().getGeometria());
+    r.ciclo.selecionarGeometria(LAB_12X4, r.t);
+    TEST_ASSERT_EQUAL(LAB_12X4, r.ciclo.mapa().getGeometria());
+    r.ciclo.selecionarGeometria(LAB_4X4, r.t);
+    TEST_ASSERT_EQUAL(LAB_4X4, r.ciclo.mapa().getGeometria());
+}
+
+void test_aguardando_reflete_tof_ao_vivo_nas_paredes(void) {
+    Robo r(4);
+    r.sim.abrirTudo();  // apenas perímetro no SimuladorLabirinto (norte/oeste fechados em A1)
+    r.avancar(1);       // dispara leitura + telemetria inicial: ESQ vê parede norte (40 mm)
+    TEST_ASSERT_EQUAL_UINT8(PAREDE_OESTE | PAREDE_NORTE, r.radio.ultimo.paredes);
+
+    // Quando o simulador fica mudo e injetamos leituras diretas dentro da janela de validade:
+    r.tof.mudo = true;
+    r.avancar(990);
+    r.tof.esq.registrar(250, r.t);
+    r.tof.frente.registrar(45, r.t);
+    r.tof.dir.registrar(50, r.t);
+    r.avancar(10);
+    // DIR_LESTE em A1: frente -> LESTE, direita -> SUL, esquerda(250 mm) -> livre.
+    TEST_ASSERT_EQUAL_UINT8(PAREDE_OESTE | PAREDE_LESTE | PAREDE_SUL, r.radio.ultimo.paredes);
+
+    // No modo geral (DIR_NORTE sem oeste fixo): esquerda -> OESTE, direita -> LESTE, frente -> NORTE.
+    r.ciclo.definirPreviaAguardando(DIR_NORTE, 0);
+    r.avancar(990);
+    r.tof.esq.registrar(45, r.t);
+    r.tof.frente.registrar(250, r.t);
+    r.tof.dir.registrar(250, r.t);
+    r.avancar(10);
+    TEST_ASSERT_EQUAL_UINT8(DIR_NORTE, r.radio.ultimo.orientacao);
+    TEST_ASSERT_EQUAL_UINT8(PAREDE_OESTE, r.radio.ultimo.paredes);
+
+    r.avancar(990);
+    r.tof.esq.registrar(250, r.t);
+    r.tof.dir.registrar(50, r.t);
+    r.avancar(10);
+    TEST_ASSERT_EQUAL_UINT8(PAREDE_LESTE, r.radio.ultimo.paredes);
 }
 
 int main(void) {
@@ -751,5 +788,6 @@ int main(void) {
     RUN_TEST(test_espera_largada_aguarda_afastar_mao_antes_de_ler_paredes);
     RUN_TEST(test_alinhamento_traseiro_e_acionado_apos_giro_com_parede_atras_e_desatolamento_apos_falha);
     RUN_TEST(test_largada_remota_inicia_prova_em_aguardando_e_ignora_em_outros_estados);
+    RUN_TEST(test_aguardando_reflete_tof_ao_vivo_nas_paredes);
     return UNITY_END();
 }

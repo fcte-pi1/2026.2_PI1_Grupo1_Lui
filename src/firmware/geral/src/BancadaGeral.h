@@ -218,6 +218,18 @@ public:
             case 'G':
                 ciclo.alternarGeometria(agoraMs);
                 return true;
+            case 'j':
+            case 'J':
+                ciclo.selecionarGeometria(LAB_4X4, agoraMs);
+                return true;
+            case 'l':
+            case 'L':
+                ciclo.selecionarGeometria(LAB_8X4, agoraMs);
+                return true;
+            case 'n':
+            case 'N':
+                ciclo.selecionarGeometria(LAB_12X4, agoraMs);
+                return true;
             case 'i':
             case 'I':
                 abortar(agoraMs);
@@ -532,15 +544,10 @@ private:
         p.bateria_pct = porcentagemBateria(mv);
         const float v = odometria_.velocidadeMmS();
         p.velocidade_atual = (int16_t)(v >= 0.0f ? v + 0.5f : v - 0.5f);
-        p.orientacao = (uint8_t)DIR_LESTE;
-        uint8_t mask = 0;
-        const LeituraToF& tf = tof_.frontal();
-        const LeituraToF& td = tof_.direito();
-        const LeituraToF& te = tof_.esquerdo();
-        if (tf.valida(agoraMs) && tf.distanciaMm() <= LIMIAR_PAREDE_MM) mask |= PAREDE_NORTE;
-        if (td.valida(agoraMs) && td.distanciaMm() <= LIMIAR_PAREDE_MM) mask |= PAREDE_LESTE;
-        if (te.valida(agoraMs) && te.distanciaMm() <= LIMIAR_PAREDE_MM) mask |= PAREDE_OESTE;
-        p.paredes = mask;
+        const Direcao oriPrevia = ciclo.orientacaoAguardando();
+        p.orientacao = (uint8_t)oriPrevia;
+        p.paredes = (uint8_t)((ciclo.mapa().getParedes(0, 0) & ciclo.mascaraFixaAguardando()) |
+                              mascaraParedesToF(tof_, oriPrevia, agoraMs));
         if (telemetriaValidar(p) == TELEMETRIA_OK) radioTelemetriaEnviar(p);
     }
 

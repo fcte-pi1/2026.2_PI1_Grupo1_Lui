@@ -126,6 +126,7 @@ void setup() {
                                          led, odometria, executor, radioPronto);
     ciclo = &instanciaCiclo;
     bancada = &instanciaBancada;
+    ciclo->definirPreviaAguardando(DIR_NORTE, 0);
     ciclo->iniciar((uint32_t)millis());
     bancada->imprimirMenu(*ciclo);
 }

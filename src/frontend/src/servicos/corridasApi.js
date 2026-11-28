@@ -68,14 +68,29 @@ export async function obterCorrida(corridaId, urlBase = baseApi()) {
     };
 }
 
-export async function enviarLargadaRobo(urlBase = baseApi()) {
-    const url = urlBase.split('?')[0].replace(/\/corridas$/, '/comandos/largada');
-    const resposta = await fetch(url, { method: 'POST' });
+async function postarComando(rota, opcoes = {}, urlBase = baseApi()) {
+    const url = urlBase.split('?')[0].replace(/\/corridas$/, rota);
+    const resposta = await fetch(url, { method: 'POST', ...opcoes });
     const dados = await resposta.json().catch(() => ({}));
     if (!resposta.ok) {
-        throw new Error(dados.detail || `Falha ao enviar largada (${resposta.status})`);
+        throw new Error(dados.detail || `Falha ao enviar comando (${resposta.status})`);
     }
     return dados;
+}
+
+export function enviarLargadaRobo(urlBase = baseApi()) {
+    return postarComando('/comandos/largada', {}, urlBase);
+}
+
+export function enviarGeometriaRobo(geometria = 'g', urlBase = baseApi()) {
+    return postarComando(
+        '/comandos/geometria',
+        {
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ geometria }),
+        },
+        urlBase,
+    );
 }
 
 export { baseApi as urlApiCorridas };

@@ -3,6 +3,7 @@ import {
     diagnosticarStatus,
     diagnosticarAnomaliasTelemetria,
     diagnosticarAcaoResolver,
+    diagnosticarAcaoGeometria,
 } from './diagnosticoLogs';
 
 describe('diagnosticoLogs', () => {
@@ -60,5 +61,18 @@ describe('diagnosticoLogs', () => {
         expect(log.dominio).toBe('software');
         expect(log.secundario).toBe('eletronica');
         expect(log.dica).toContain('TELEMETRIA_FONTE=serial');
+    });
+
+    it('gera log de envio bem-sucedido para troca de geometria', () => {
+        const log = diagnosticarAcaoGeometria({
+            sucesso: true,
+            comando: 'g',
+            geometria: 'g',
+        }, 'geo-1');
+
+        expect(log.nivel).toBe('ok');
+        expect(log.dominio).toBe('software');
+        expect(log.secundario).toBe('radio');
+        expect(log.titulo).toContain("'g'");
     });
 });

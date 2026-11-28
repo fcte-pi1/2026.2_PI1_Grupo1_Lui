@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { listarCorridas, urlApiCorridas, construirUrlCorridas, obterCorrida, enviarLargadaRobo } from './corridasApi';
+import {
+    listarCorridas,
+    urlApiCorridas,
+    construirUrlCorridas,
+    obterCorrida,
+    enviarLargadaRobo,
+    enviarGeometriaRobo,
+} from './corridasApi';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -75,6 +82,25 @@ describe('corridasApi', () => {
         });
         expect(mockFetch).toHaveBeenCalledWith('http://localhost:8000/api/comandos/largada', {
             method: 'POST',
+        });
+    });
+
+    it('envia comando de troca de geometria via POST', async () => {
+        const mockFetch = vi.fn().mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({ enviado: true, comando: 'g', geometria: 'g' }),
+        });
+        vi.stubGlobal('fetch', mockFetch);
+
+        await expect(enviarGeometriaRobo('g', 'http://localhost:8000/api/corridas')).resolves.toEqual({
+            enviado: true,
+            comando: 'g',
+            geometria: 'g',
+        });
+        expect(mockFetch).toHaveBeenCalledWith('http://localhost:8000/api/comandos/geometria', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ geometria: 'g' }),
         });
     });
 });
