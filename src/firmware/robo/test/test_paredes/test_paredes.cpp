@@ -206,6 +206,12 @@ void test_filtro_tof_aplica_offset_e_classifica_status_vl53(void) {
     // Status interno 11 (0x58 = 11 << 3): medição válida, desconta offset.
     TEST_ASSERT_EQUAL_UINT16(45, classificarLeituraVL53(11u << 3, 65, 20));
     TEST_ASSERT_EQUAL_UINT16(1, classificarLeituraVL53(11u << 3, 10, 20));  // satura em 1 mm
+    // Calibração linear dos sensores ESQ (escala 0.9734, offset -12) e DIR (0.9937, 69).
+    TEST_ASSERT_EQUAL_UINT16(299, classificarLeituraVL53(11u << 3, 295, TOF_OFFSET_ESQ_MM, TOF_ESCALA_ESQ));
+    TEST_ASSERT_EQUAL_UINT16(52, classificarLeituraVL53(11u << 3, 41, TOF_OFFSET_ESQ_MM, TOF_ESCALA_ESQ));
+    TEST_ASSERT_EQUAL_UINT16(299, classificarLeituraVL53(11u << 3, 370, TOF_OFFSET_DIR_MM, TOF_ESCALA_DIR));
+    TEST_ASSERT_EQUAL_UINT16(47, classificarLeituraVL53(11u << 3, 117, TOF_OFFSET_DIR_MM, TOF_ESCALA_DIR));
+    TEST_ASSERT_EQUAL_UINT16(24, classificarLeituraVL53(11u << 3, 94, TOF_OFFSET_DIR_MM, TOF_ESCALA_DIR));
     // Status 7/8 (sinal fraco em corredor aberto) -> sem alvo (8190).
     TEST_ASSERT_EQUAL_UINT16(TOF_LEITURA_INVALIDA_MM, classificarLeituraVL53(7u << 3, 250, 20));
     TEST_ASSERT_EQUAL_UINT16(TOF_LEITURA_INVALIDA_MM, classificarLeituraVL53(8u << 3, 250, 20));

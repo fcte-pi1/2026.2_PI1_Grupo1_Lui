@@ -16,6 +16,9 @@ static const uint8_t ENDERECOS[QTD_TOF_I2C] = {
 static const int16_t OFFSETS_MM[QTD_TOF_I2C] = {
     TOF_OFFSET_ESQ_MM, TOF_OFFSET_FRONTAL_MM, TOF_OFFSET_DIR_MM
 };
+static const float ESCALAS[QTD_TOF_I2C] = {
+    TOF_ESCALA_ESQ, TOF_ESCALA_FRONTAL, TOF_ESCALA_DIR
+};
 
 static VL53L0X sensoresI2C[QTD_TOF_I2C];
 static FiltroMedianaToF filtros[QTD_TOF_I2C];
@@ -144,7 +147,7 @@ void SensoresToF::atualizar(uint32_t agoraMs) {
         const bool lido = statusOk && (s.last_status == 0);
         s.writeReg(VL53L0X::SYSTEM_INTERRUPT_CLEAR, 0x01);
         if (lido) {
-            const uint16_t classificada = classificarLeituraVL53(statusReg, mmBruto, OFFSETS_MM[i]);
+            const uint16_t classificada = classificarLeituraVL53(statusReg, mmBruto, OFFSETS_MM[i], ESCALAS[i]);
             const uint16_t filtrada = filtros[i].atualizar(classificada);
             leituras[i]->registrar(filtrada, agoraMs);
         } else {

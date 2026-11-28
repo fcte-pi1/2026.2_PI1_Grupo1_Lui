@@ -53,7 +53,10 @@ constexpr uint16_t VAO_CORREDOR_MM = CAL_VAO_CORREDOR_MM;
 constexpr float DIST_IDEAL_PAREDE_LATERAL_MM = CAL_DIST_IDEAL_PAREDE_LATERAL_MM;
 
 // --- Sensores ToF VL53L0X ---
-// Offset individual de calibracao (mm que o sensor le ACIMA da distancia real).
+// Calibracao linear individual de cada sensor ToF: d = escala * bruta - offset.
+const float TOF_ESCALA_ESQ = CAL_TOF_ESCALA_ESQ;
+const float TOF_ESCALA_FRONTAL = CAL_TOF_ESCALA_FRONTAL;
+const float TOF_ESCALA_DIR = CAL_TOF_ESCALA_DIR;
 const int16_t TOF_OFFSET_ESQ_MM = CAL_TOF_OFFSET_ESQ_MM;
 const int16_t TOF_OFFSET_FRONTAL_MM = CAL_TOF_OFFSET_FRONTAL_MM;
 const int16_t TOF_OFFSET_DIR_MM = CAL_TOF_OFFSET_DIR_MM;

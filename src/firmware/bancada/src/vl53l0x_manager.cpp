@@ -7,6 +7,12 @@ static int16_t s_offsets_mm[3] = {
     TOF_OFFSET_DIR_MM
 };
 
+static const float s_escalas[3] = {
+    TOF_ESCALA_ESQ,
+    TOF_ESCALA_FRONTAL,
+    TOF_ESCALA_DIR
+};
+
 void vl53l0x_manager_set_offsets(int16_t left_mm, int16_t front_mm, int16_t right_mm) {
     s_offsets_mm[0] = left_mm;
     s_offsets_mm[1] = front_mm;
@@ -73,12 +79,14 @@ static bool configure_vl53_instance(VL53L0X& sensor, uint8_t addr) {
     return false;
 }
 
-static uint16_t apply_offset_mm(uint16_t raw_mm, int16_t offset_mm) {
-    int32_t calibrated = (int32_t)raw_mm - (int32_t)offset_mm;
-    return (calibrated < 1) ? 1 : (uint16_t)calibrated;
+static uint16_t apply_calibration_mm(uint16_t raw_mm, float escala, int16_t offset_mm) {
+    float calibrated = (escala * (float)raw_mm) - (float)offset_mm;
+    if (calibrated < 1.0f) return 1;
+    if (calibrated > 65535.0f) return 65535;
+    return (uint16_t)(calibrated + 0.5f);
 }
 
-static void read_single_sensor(TofCanal& c, int16_t offset_mm,
+static void read_single_sensor(TofCanal& c, float escala, int16_t offset_mm,
                                uint16_t* out_dist, uint16_t* out_raw, bool* out_valid) {
     *out_dist = 8190;
     *out_raw = 8190;
@@ -102,7 +110,7 @@ static void read_single_sensor(TofCanal& c, int16_t offset_mm,
         *out_valid = true;
         c.last_valid_mm = DIST_MINIMA_SEGURA_MM;
     } else {
-        uint16_t cal = apply_offset_mm(raw, offset_mm);
+        uint16_t cal = apply_calibration_mm(raw, escala, offset_mm);
         *out_dist = cal;
         *out_valid = true;
         c.last_valid_mm = cal;
@@ -162,9 +170,9 @@ bool vl53l0x_manager_init(void) {
 
 VL53L0X_Readings_t vl53l0x_manager_read(void) {
     VL53L0X_Readings_t r;
-    read_single_sensor(s_canais[0], s_offsets_mm[0], &r.dist_left_mm, &r.raw_left_mm, &r.left_valid);
-    read_single_sensor(s_canais[1], s_offsets_mm[1], &r.dist_front_mm, &r.raw_front_mm, &r.front_valid);
-    read_single_sensor(s_canais[2], s_offsets_mm[2], &r.dist_right_mm, &r.raw_right_mm, &r.right_valid);
+    read_single_sensor(s_canais[0], s_escalas[0], s_offsets_mm[0], &r.dist_left_mm, &r.raw_left_mm, &r.left_valid);
+    read_single_sensor(s_canais[1], s_escalas[1], s_offsets_mm[1], &r.dist_front_mm, &r.raw_front_mm, &r.front_valid);
+    read_single_sensor(s_canais[2], s_escalas[2], s_offsets_mm[2], &r.dist_right_mm, &r.raw_right_mm, &r.right_valid);
 
     r.wall_left = (r.left_valid && r.dist_left_mm <= DIST_PAREDE_DETECTADA_MM);
     r.wall_front = (r.front_valid && r.dist_front_mm <= DIST_PAREDE_DETECTADA_MM);

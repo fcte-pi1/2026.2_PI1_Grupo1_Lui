@@ -1,43 +1,46 @@
 /**
- * TESTE DE PINOS EM NIVEL LOGICO ALTO CONSTANTE (3.3V DC)
- * Mantem os 7 pinos da ponte H (TB6612FNG) em HIGH continuamente para medicao
- * com multimetro / verificacao de continuidade e GPIOs da ESP32.
+ * TESTE: TODOS OS GPIOS DE SAIDA DO ESP32 DEVKIT V1 (30 PINOS) EM NIVEL ALTO (HIGH)
+ *
+ * Coloca todos os 19 GPIOs de saida disponiveis no header do ESP32 DevKit V1 em
+ * HIGH (~3.3 V DC) constantemente para medicao com multimetro.
+ *
+ * Observacoes de hardware do silicio ESP32:
+ *  - GPIO 34, 35, 36 (VP) e 39 (VN) sao SOMENTE ENTRADA (nao possuem driver de saida).
+ *  - GPIO 6..11 sao usados pela memoria flash interna (nao existem no header de 30 pinos).
+ *  - GPIO 1 (TX0) e GPIO 3 (RX0) permanecem em HIGH no estado ocioso da UART0.
  */
 
 #include <Arduino.h>
-#include "PinosRobo.h"
 
-static constexpr uint8_t PINOS_PONTE[] = {
-    PINO_PONTE_PWMA,  // 25
-    PINO_PONTE_AIN1,  // 26
-    PINO_PONTE_AIN2,  // 27
-    PINO_PONTE_STBY,  // 13
-    PINO_PONTE_BIN1,  // 18
-    PINO_PONTE_BIN2,  // 19
-    PINO_PONTE_PWMB,  // 23
+static constexpr uint8_t TODOS_GPIOS_SAIDA[] = {
+    2, 4, 5,
+    12, 13, 14, 15, 16, 17, 18, 19,
+    21, 22, 23,
+    25, 26, 27,
+    32, 33,
 };
 
-static const char* const NOMES_PINOS[] = {
-    "PWMA", "AIN1", "AIN2", "STBY", "BIN1", "BIN2", "PWMB",
-};
-
-static constexpr size_t QTD_PINOS = sizeof(PINOS_PONTE) / sizeof(PINOS_PONTE[0]);
+static constexpr size_t QTD_SAIDAS = sizeof(TODOS_GPIOS_SAIDA) / sizeof(TODOS_GPIOS_SAIDA[0]);
 
 void setup() {
     Serial.begin(115200);
     delay(300);
 
-    for (size_t i = 0; i < QTD_PINOS; i++) {
-        pinMode(PINOS_PONTE[i], OUTPUT);
-        digitalWrite(PINOS_PONTE[i], HIGH);
+    for (size_t i = 0; i < QTD_SAIDAS; i++) {
+        pinMode(TODOS_GPIOS_SAIDA[i], OUTPUT);
+        digitalWrite(TODOS_GPIOS_SAIDA[i], HIGH);
     }
 
     Serial.println("\n=======================================================");
-    Serial.println("  TODOS OS 7 PINOS DA PONTE H EM NIVEL ALTO (HIGH)");
+    Serial.println("  TODOS OS GPIOS DE SAIDA DA ESP32 EM HIGH (~3.3 V)");
     Serial.println("=======================================================");
-    for (size_t i = 0; i < QTD_PINOS; i++) {
-        Serial.printf("  %-4s (GPIO %2u) = HIGH\n", NOMES_PINOS[i], (unsigned)PINOS_PONTE[i]);
+    Serial.print("  GPIOs em HIGH:");
+    for (size_t i = 0; i < QTD_SAIDAS; i++) {
+        Serial.printf(" %u", (unsigned)TODOS_GPIOS_SAIDA[i]);
     }
+    Serial.println();
+    Serial.println("  (TX0=GPIO1 e RX0=GPIO3 ficam em HIGH no ocioso da UART)");
+    Serial.println("  (GPIO 34, 35, 36/VP e 39/VN sao somente entrada no ESP32)");
     Serial.println("=======================================================");
 }
 
@@ -45,12 +48,12 @@ void loop() {
     static uint32_t ultimoMs = 0;
     if (millis() - ultimoMs >= 2000) {
         ultimoMs = millis();
-        Serial.print("[HIGH CONSTANTE]");
-        for (size_t i = 0; i < QTD_PINOS; i++) {
-            digitalWrite(PINOS_PONTE[i], HIGH);
-            Serial.printf(" %s(%u)=%d", NOMES_PINOS[i], (unsigned)PINOS_PONTE[i],
-                          digitalRead(PINOS_PONTE[i]));
+        int baixos = 0;
+        for (size_t i = 0; i < QTD_SAIDAS; i++) {
+            digitalWrite(TODOS_GPIOS_SAIDA[i], HIGH);
+            if (digitalRead(TODOS_GPIOS_SAIDA[i]) == LOW) baixos++;
         }
-        Serial.println();
+        Serial.printf("[ALL-HIGH] %u GPIOs de saida em HIGH (lidos LOW: %d)\n",
+                      (unsigned)QTD_SAIDAS, baixos);
     }
 }

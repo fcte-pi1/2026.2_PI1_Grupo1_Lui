@@ -12,17 +12,22 @@
 //  3. Filtro de mediana de 3 amostras para eliminar picos isolados sem atrasar a resposta.
 
 // Resultado classificado de uma amostra bruta do VL53L0X:
-//  - 1..TOF_DIST_MAX_VALIDA_MM: distância válida em mm (já com offset descontado);
+//  - 1..TOF_DIST_MAX_VALIDA_MM: distância válida em mm (já com escala e offset aplicados);
 //  - TOF_LEITURA_INVALIDA_MM (8190): sensor respondeu, mas sem alvo ao alcance (aberto);
 //  - 0: erro de hardware / medição inválida (não conta como passagem livre).
-inline uint16_t aplicarOffsetToF(uint16_t brutaMm, int16_t offsetMm) {
-    const int32_t corrigida = (int32_t)brutaMm - (int32_t)offsetMm;
-    if (corrigida < 1) return 1;
-    if (corrigida > 65535) return 65535;
-    return (uint16_t)corrigida;
+inline uint16_t aplicarCalibracaoToF(uint16_t brutaMm, float escala, int16_t offsetMm) {
+    const float corrigida = (escala * (float)brutaMm) - (float)offsetMm;
+    if (corrigida < 1.0f) return 1;
+    if (corrigida > 65535.0f) return 65535;
+    return (uint16_t)(corrigida + 0.5f);
 }
 
-inline uint16_t classificarLeituraVL53(uint8_t rawStatusByte, uint16_t brutaMm, int16_t offsetMm) {
+inline uint16_t aplicarOffsetToF(uint16_t brutaMm, int16_t offsetMm) {
+    return aplicarCalibracaoToF(brutaMm, 1.0f, offsetMm);
+}
+
+inline uint16_t classificarLeituraVL53(uint8_t rawStatusByte, uint16_t brutaMm,
+                                       int16_t offsetMm, float escala = 1.0f) {
     const uint8_t interno = (uint8_t)((rawStatusByte & 0x78u) >> 3);
 
     // 11 = Range Valid no registrador 0x14 do VL53L0X.
@@ -31,7 +36,7 @@ inline uint16_t classificarLeituraVL53(uint8_t rawStatusByte, uint16_t brutaMm, 
         if (brutaMm >= TOF_LEITURA_INVALIDA_MM || brutaMm > TOF_DIST_MAX_VALIDA_MM) {
             return TOF_LEITURA_INVALIDA_MM;
         }
-        return aplicarOffsetToF(brutaMm, offsetMm);
+        return aplicarCalibracaoToF(brutaMm, escala, offsetMm);
     }
 
     // 4 ou 5 = Min Range Fail (alvo encostado/perto demais): nunca devolver "sem alvo",

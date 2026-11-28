@@ -33,10 +33,15 @@ constexpr uint16_t CAL_CELULA_MM = 180;
 constexpr uint16_t CAL_VAO_CORREDOR_MM = 168;
 constexpr float CAL_DIST_IDEAL_PAREDE_LATERAL_MM = 43.0f;
 
-// Offsets individuais (mm que o sensor le ACIMA da distancia real).
-constexpr int16_t CAL_TOF_OFFSET_ESQ_MM = 0;
+// Calibracao linear individual: d_real = escala * d_bruta - offset_mm.
+// Ajustada por regressao linear (ESQ: 6 pontos 50..300 mm, DIR: 7 pontos 20..300 mm).
+constexpr float CAL_TOF_ESCALA_ESQ = 0.9734f;
+constexpr float CAL_TOF_ESCALA_FRONTAL = 1.0f;
+constexpr float CAL_TOF_ESCALA_DIR = 0.9937f;
+
+constexpr int16_t CAL_TOF_OFFSET_ESQ_MM = -12;
 constexpr int16_t CAL_TOF_OFFSET_FRONTAL_MM = 0;
-constexpr int16_t CAL_TOF_OFFSET_DIR_MM = 0;
+constexpr int16_t CAL_TOF_OFFSET_DIR_MM = 69;
 
 constexpr uint16_t CAL_DIST_MINIMA_SEGURA_MM = 15;
 constexpr uint16_t CAL_DIST_ENCOSTO_FRONTAL_MM = 24;
