@@ -80,3 +80,23 @@ def test_largada_e_geometria_em_simulador_retornam_200_sem_falha(tmp_path):
     assert resp_geo.status_code == 200
     assert resp_geo.json()["enviado"] is False
     assert resp_geo.json()["comando"] == "l"
+
+
+def test_enviar_comando_generico_repassa_caracteres_e_valida_entrada(tmp_path):
+    fonte = FonteComandoFalsa()
+    app = criar_app(fonte=fonte, database_url=f"sqlite:///{tmp_path / 'gen.db'}")
+    with TestClient(app) as cliente:
+        r_ok = cliente.post("/api/comandos/enviar", json={"comando": "r"})
+        r_espaco = cliente.post("/api/comandos/enviar", json={"comando": " "})
+        r_seq = cliente.post("/api/comandos/enviar", json={"comando": "45"})
+        r_vazio = cliente.post("/api/comandos/enviar", json={"comando": ""})
+        r_ctrl = cliente.post("/api/comandos/enviar", json={"comando": "\n"})
+
+    assert r_ok.status_code == 200
+    assert r_ok.json() == {"enviado": True, "comando": "r"}
+    assert r_espaco.status_code == 200
+    assert r_espaco.json() == {"enviado": True, "comando": " "}
+    assert r_seq.status_code == 200
+    assert r_vazio.status_code == 422
+    assert r_ctrl.status_code == 422
+    assert fonte.comandos == ["r", " ", "4", "5"]

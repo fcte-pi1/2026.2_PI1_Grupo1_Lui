@@ -1,10 +1,11 @@
 """Endpoints de comando remoto do painel para o gateway/robô."""
 
+import asyncio
 from typing import Literal
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 import serial
 
 router = APIRouter(prefix="/api/comandos", tags=["comandos"])
@@ -22,6 +23,17 @@ class PedidoGeometria(BaseModel):
     geometria: Literal["g", "alternar", "4x4", "8x4", "12x4"] = "g"
 
 
+class PedidoComando(BaseModel):
+    comando: str = Field(..., min_length=1, max_length=16)
+
+    @field_validator("comando")
+    @classmethod
+    def validar_ascii_imprimivel(cls, valor: str) -> str:
+        if any(ord(c) < 32 or ord(c) > 126 for c in valor):
+            raise ValueError("comando deve conter apenas caracteres ASCII imprimíveis")
+        return valor
+
+
 async def _despachar_comando_serial(
     request: Request,
     comando: str,
@@ -35,7 +47,10 @@ async def _despachar_comando_serial(
         )
     if hasattr(fonte, "enviar_comando"):
         try:
-            await fonte.enviar_comando(comando)
+            for idx, ch in enumerate(comando):
+                if idx > 0:
+                    await asyncio.sleep(0.05)
+                await fonte.enviar_comando(ch)
         except (RuntimeError, OSError, serial.SerialException) as erro:
             return JSONResponse(status_code=503, content={"detail": str(erro)})
         return {"enviado": True, "comando": comando}
@@ -73,3 +88,13 @@ async def enviar_geometria(
     if isinstance(resp, dict):
         resp["geometria"] = alvo
     return resp
+
+
+@router.post("/enviar")
+async def enviar_comando_generico(request: Request, pedido: PedidoComando):
+    """Encaminha comandos ASCII do controle remoto (k, s, g, r, d, 4..9, etc.) ao gateway."""
+    return await _despachar_comando_serial(
+        request,
+        pedido.comando,
+        "Simulador em execução não aceita comandos via gateway serial.",
+    )
