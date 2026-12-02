@@ -113,9 +113,16 @@ Para gravar o **firmware oficial da prova autônoma** no ESP32 do robô:
 pio run -d src/firmware/robo -e esp32dev -t upload
 ```
 
-Para gravar o **firmware geral unificado** (recomendado em pista e bancada: combina a prova autônoma de `robo/` com o menu de testes de bancada no mesmo binário):
+Para gravar o **firmware geral unificado** (recomendado em pista e bancada: combina a prova autônoma de `robo/` com o menu de testes de bancada no mesmo binário, com 3 perfis de odometria prontos):
 ```bash
-pio run -d src/firmware/geral -e esp32dev -t upload
+# Padrão validado (0.95)
+src/backend/.venv/bin/pio run -d src/firmware/geral -e esp32dev -t upload
+
+# Alto (0.96)
+src/backend/.venv/bin/pio run -d src/firmware/geral -e geral-alto -t upload
+
+# Baixo (0.94)
+src/backend/.venv/bin/pio run -d src/firmware/geral -e geral-baixo -t upload
 ```
 
 ### 2. Passar o firmware do gateway para o ESP8266 (NodeMCU / D1 mini)
