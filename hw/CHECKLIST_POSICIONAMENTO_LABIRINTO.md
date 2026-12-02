@@ -119,3 +119,28 @@ Quando for adicionar o modo espelhado (ex.: alternável em `AGUARDANDO` por uma 
 | `r` | Reiniciar para `AGUARDANDO` após fim/falha |
 | `d` | Diagnóstico 1-linha (ToF, encoders, bateria) |
 | `9` | Relatório detalhado de bateria |
+
+---
+
+## 6. Calibração Fina no Labirinto Oficial (`18 cm` × `18 cm`)
+
+### Dimensões oficiais vs. pista de teste
+- **Labirinto oficial:** célula **`18,0 cm`** (`180 mm` centro-a-centro), paredes com **`5,0 cm`** de altura e **`1,2 cm`** de espessura (vão livre interno = `16,8 cm`).
+- **Pista de teste local:** `~17 e pouco cm` (cerca de `1 cm` mais estreita que a oficial — normal o robô aparentar andar um pouco mais e dar leve correção lateral ao passar de 2 paredes → 1 parede).
+
+### Desvios medidos no piso do labirinto (com `CAL_RODA_DIAMETRO_MM = 23.0f`, `CAL_BITOLA_MM = 110.0f`, `CAL_ODOM_ESCALA_RETO = 1.0f`)
+1. **Avanço de 1 célula (`[4]`): `19,6 cm` medidos vs. `18,0 cm` oficiais (`+1,6 cm`):**
+   - Causa física (mesmo com roda física de `22 mm`): `progressoAvancoPulsos()` aguarda a roda com menos pulsos/volta (`Dir = 138` PPR vs. `Esq = 143` PPR) + deslizamento por inércia na frenagem sobre o piso liso do labirinto.
+2. **4 curvas de 90° (`4×[5]`): `~375°` medidos vs. `360°` (`+15°`, ou `~3,75°` por curva):**
+   - Causa física: `CAL_BITOLA_MM` representa a distância **centro-a-centro dos pneus** (e não de extremidade externa a extremidade externa). Com `~110 mm` de fora a fora, o centro-a-centro efetivo fica em torno de **`~105,5 mm`**.
+3. **Leve tendência inicial à esquerda que se corrige sozinha:**
+   - Causada pela pequena assimetria natural entre os dois motores N20 + corredor de teste `~1 cm` mais estreito que `CAL_DIST_IDEAL_PAREDE_LATERAL_MM = 43.0f`; o `ControleReta` corrige automaticamente. Revalidar no labirinto oficial de `18 cm`.
+
+### Ajuste fino pronto para aplicar em [`CalibracaoRobo.h`](../src/firmware/lib/calibracao/src/CalibracaoRobo.h) após medir no labirinto oficial
+- [ ] **Medir no piso do labirinto oficial** um avanço de 1 célula (`[4]`) e 4 giros de 90° (`4×[5]`);
+- [ ] Se mantiver **`~19,6 cm`** e **`~375°`**, ajustar sem alterar `CAL_RODA_DIAMETRO_MM`:
+  - `CAL_ODOM_ESCALA_RETO`: `1.0f` → **`0.92f`** (`18,0 / 19,6`) → corrige **só a reta** para `18,0 cm`;
+  - `CAL_BITOLA_MM`: `110.0f` → **`105.5f`** (`110 × 360 / 375`) → corrige **só o giro** para `360°` (centro-a-centro real).
+- [ ] Se no piso oficial os valores medidos forem diferentes (`d_medido` cm e `ang_4x90` graus), usar a mesma regra de três:
+  - `CAL_ODOM_ESCALA_RETO_novo = CAL_ODOM_ESCALA_RETO_atual * (18.0 / d_medido)`
+  - `CAL_BITOLA_MM_novo = CAL_BITOLA_MM_atual * (360.0 / ang_4x90)`
