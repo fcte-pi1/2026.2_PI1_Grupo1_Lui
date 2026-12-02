@@ -114,3 +114,23 @@ Se ainda puderem incluir componentes de segurança na placa ilhada, estas 3 peç
    - Permite cortar toda a alimentação em menos de 1 segundo em caso de travamento de motor ou aquecimento anormal, sem precisar puxar o conector da bateria às pressas. *(Evitar mini chaves deslizantes de `0,3–0,5 A`, que derretem os contatos ou geram queda de tensão sob carga).*
 
 > *(Nota: contra inversão de polaridade na entrada, o uso de **conector polarizado** como Deans/XT30 já resolve bem na placa ilhada sem adicionar queda de tensão; na Shield Rev 2.0 oficial foi usado o MOSFET Canal P `AO3401A` + resistor `10 kΩ`).*
+
+---
+
+## 7. Estado Atual Sem Capacitores no Carrinho (Diagnóstico e Pendências no Firmware)
+
+> **⚠️ Montagem física atual:** os capacitores externos listados na Seção 1 (**`470 µF`** em `VM`, **`100 µF`** em `5 V` e **`100 nF`** em `3,3 V`) **foram removidos** do carrinho físico. Por isso, o barramento é mais sensível a picos de corrente e quedas bruscas de tensão (*brownout* / reinício do ESP32) durante manobras + TX do ESP-NOW.
+
+### O que já está protegido no firmware atual
+- `CAL_USAR_WALL_SQUARING = false` em [`CalibracaoRobo.h`](../src/firmware/lib/calibracao/src/CalibracaoRobo.h) e [`ExecutorMovimentoRobo.h`](../src/firmware/robo/src/movimento/ExecutorMovimentoRobo.h): desliga a ré contra a parede após curvas (evita corrente de *stall* com os `+2,5 cm` de fios traseiros).
+- `TEMPO_RAMPA_PARTIDA_MS = 200 ms` (`55% → 100%`) e `DIST_DESACELERACAO_MM = 35 mm` aplicados no **avanço em reta** (`atualizarAvanco`).
+- Teto conservador (`CAL_PWM_BASE_MOVIMENTO = 90`, `CAL_PWM_MAXIMO_MOVIMENTO = 130`), curvas sem inversão no fim (`permitirReversao = false`), largada bloqueada abaixo de `6,80 V` e corte por travamento em `1 s` (`MonitorTravamento`).
+
+### Pontos pendentes e severidade (para avaliar/testar na próxima sessão)
+
+| Ponto no firmware | Severidade real | Cenário de risco | Ação sugerida |
+|---|---|---|---|
+| **`ajudaStallMaxPwm = 40` (`PWM 90 → 130` no travamento)** | **Baixa** *(sem bater)* → **Média-Alta** *(se enroscar em parede/quina)* | Em corrida limpa nunca ativa; porém, se prender em quina, injeta até `PWM 130` entre `150 ms` e `1000 ms` justamente com a roda em corrente máxima de *stall*. | - [ ] Avaliar redução de `40 → 20` em [`ExecutorMovimentoRobo.h`](../src/firmware/robo/src/movimento/ExecutorMovimentoRobo.h) e testar em pista. |
+| **Curva (`atualizarGiro`) sem rampa (`0 → PWM ~90`)** | **Baixa/Média** *(LiPo `≥ 7,7 V`)* → **Média** *(abaixo de `7,4 V`)* | Roda em toda curva. Funcionou `3×` seguidas no `4x4` com bateria cheia, mas nos logs houve quedas pontuais até `~6,34–6,47 V` durante manobras; se a LiPo baixar ou a chave falhar, pode dar *brownout*. | - [ ] Avaliar inclusão de rampa curta (`120–150 ms`) no início de `atualizarGiro()` e validar precisão de `90°`/`180°`. |
+| **Recuo de desatolamento (`atualizarRecuo` direto em `PWM 80`)** | **Baixa** | Só executa em exceção (`SUBFASE_DESATOLANDO`, máx. `450 ms`), recuando abaixo do PWM da reta. | - [ ] Opcional: aplicar a mesma rampa se mexer no executor. |
+| **LiPo 2S + chave geral (regra operacional)** | **Crítica** | Nos testes de pista houve queda intermitente parado (`7,9 V → 4,5–5,2 V`) por mau contato. | - [ ] Rodar na pista com LiPo carregada (`≥ 7,7 V`) e revisar soldas/contatos da chave liga-desliga antes da prova. |
