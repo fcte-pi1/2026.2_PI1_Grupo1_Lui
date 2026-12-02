@@ -74,9 +74,23 @@ A organização e a correta utilização do repositório serão consideradas na 
 
 ---
 
+### 0. Início Rápido Tudo-em-Um (`./run.sh` — Site + Backend + Controle Remoto)
+
+No Linux e macOS, com o Gateway ESP8266 conectado via USB (ou sem placa conectada, para abrir automaticamente no modo simulador):
+
+```bash
+./run.sh
+```
+
+O script detecta automaticamente a porta do Gateway (`/dev/ttyUSB*` ou `/dev/ttyACM*`), libera a permissão serial no Linux (`sudo chmod 666`, se necessário), sobe o **Backend (`http://localhost:8000`)** e o **Painel Web (`http://localhost:5173`)**, abre o navegador e inicia o **`scripts/controle_remoto.py`** compartilhando a mesma conexão em tempo real.
+
+- Opções úteis: `./run.sh --sem-controle` (só site + backend), `./run.sh --sem-browser` (não abre navegador), `./run.sh --simulador 4x4` (força simulador virtual).
+
+---
+
 ## 🛠️ Gravação dos Firmwares (ESP32 e ESP8266) e Controle Remoto
 
-> **Pré-requisito:** ter o PlatformIO instalado (`pio`) ou usar o ambiente virtual do projeto (`src/backend/.venv/bin/pio` no Linux/macOS ou `src\backend\.venv\Scripts\pio.exe` no Windows). Feche o Monitor Serial antes de gravar ou rodar os scripts Python na mesma porta USB.
+> **Pré-requisito:** ter o PlatformIO instalado (`pio`) ou usar o ambiente virtual do projeto (`src/backend/.venv/bin/pio` no Linux/macOS ou `src\backend\.venv\Scripts\pio.exe` no Windows). Feche o Monitor Serial, backend (`uvicorn`) e scripts Python antes de gravar pela USB — e **nunca ligue o USB com a chave da bateria LiPo 2S ligada** (veja [`hw/CHECKLIST_SEGURANCA_PONTE_H.md`](hw/CHECKLIST_SEGURANCA_PONTE_H.md)).
 
 ### 1. Passar o firmware de bancada para o ESP32 (robô)
 ```bash
@@ -88,9 +102,10 @@ pio device monitor -d src/firmware/bancada -b 115200
 
 # (Opcional) Gravar testes isolados por componente
 pio run -d src/firmware/bancada -e teste_tof_mapa_xshut -t upload -t monitor
-# Outros ambientes: teste_motor_esquerdo, teste_motor_direito, teste_encoder_esquerdo,
-# teste_encoder_direito, teste_tof_esquerdo, teste_tof_frontal, teste_tof_direito,
-# teste_tof_sequencia, teste_bateria, teste_botao, teste_led
+# Outros ambientes em bancada: teste_motor_esquerdo, teste_motor_direito,
+# teste_encoder_esquerdo, teste_encoder_direito, teste_tof_esquerdo,
+# teste_tof_frontal, teste_tof_direito, teste_tof_sequencia, teste_bateria.
+# Firmwares dedicados mínimos: src/firmware/diagnostico_tof, teste_motor_unico, teste_ponte_h, teste_tofs.
 ```
 
 Para gravar o **firmware oficial da prova autônoma** no ESP32 do robô:
@@ -98,7 +113,7 @@ Para gravar o **firmware oficial da prova autônoma** no ESP32 do robô:
 pio run -d src/firmware/robo -e esp32dev -t upload
 ```
 
-Para gravar o **firmware geral unificado** (junta o algoritmo da prova autônoma de `robo/` com o menu de testes de bancada no mesmo binário):
+Para gravar o **firmware geral unificado** (recomendado em pista e bancada: combina a prova autônoma de `robo/` com o menu de testes de bancada no mesmo binário):
 ```bash
 pio run -d src/firmware/geral -e esp32dev -t upload
 ```
@@ -114,28 +129,31 @@ pio device monitor -d src/firmware/gateway -b 115200
 *(O robô e o gateway já usam canal Wi-Fi 1 em broadcast; não é necessário parear endereços MAC.)*
 
 ### 3. Como usar o Controle Remoto e Testes Sem Fio (`scripts/`)
-Com o **firmware de bancada** gravado no ESP32 do robô e o **ESP8266 gateway** plugado no USB do computador (ex.: `/dev/ttyUSB0` no Linux ou `COM3`/`COM5` no Windows):
+Com o **ESP32 do robô** rodando o firmware `geral`, `robo` ou `bancada` e o **ESP8266 gateway** plugado no USB do computador (ex.: `/dev/ttyUSB0` no Linux ou `COM3`/`COM5` no Windows):
 
-1. **Instale o `pyserial`** (ou use o Python da `.venv` de `src/backend/.venv`, que já possui `pyserial`):
+1. **Controle remoto completo (direto na serial ou compartilhado com o site via `./run.sh`):**
    ```bash
-   # Controle remoto completo (modos 1..9, avançar 1 célula, curvas 90°/180°, freio 's'/ESPAÇO)
+   # Direto pela serial (modos 1..9, avançar 1 célula, curvas 90°/180°, largada 'k', geometria 'g', reinício 'r', freio 's'/ESPAÇO)
    src/backend/.venv/bin/python scripts/controle_remoto.py /dev/ttyUSB0
-   # Windows PowerShell:
+
+   # Ou compartilhando a serial já aberta pelo backend (também iniciado automaticamente por ./run.sh):
+   src/backend/.venv/bin/python scripts/controle_remoto.py --backend http://127.0.0.1:8000
+   # Windows PowerShell (serial direta):
    # .\src\backend\.venv\Scripts\python.exe scripts\controle_remoto.py COM3
    ```
 2. **Teste rápido de motores sem fio** (envia tecla na hora sem precisar de `ENTER`: `e`/`E` esquerdo, `d`/`D` direito, `+`/`-` PWM, `s` freio):
    ```bash
    src/backend/.venv/bin/python scripts/teste_motores_remoto.py /dev/ttyUSB0
    ```
-3. **Teste rápido dos 3 sensores ToF sem fio** (exibe `livre` / `PAREDE` a `< 110 mm` em tempo real):
+3. **Teste rápido dos 3 sensores ToF sem fio** (exibe `livre` / `PAREDE` pelo limiar calibrado `CAL_LIMIAR_PAREDE_MM = 90` mm em tempo real):
    ```bash
    src/backend/.venv/bin/python scripts/teste_sensores_remoto.py /dev/ttyUSB0
    ```
-4. **Apenas monitorar a telemetria JSON** (quando o robô está com o firmware oficial `robo` ou `geral`):
+4. **Apenas monitorar a telemetria JSON** (quando o robô está com `robo` ou `geral`):
    ```bash
    src/backend/.venv/bin/python scripts/monitor_telemetria.py /dev/ttyUSB0
    ```
-   *(Com `robo` ou `geral` gravado, você pode enviar `k` para iniciar a resolução do labirinto — ou usar o botão **Resolver** no painel Web — além de `s` para parada de emergência e `d` para diagnóstico rápido via Serial/ESP-NOW.)*
+   *(Antes de enviar `k` ou clicar em **Resolver** no painel Web, confira os cuidados de posicionamento nos 4 cantos em [`hw/CHECKLIST_POSICIONAMENTO_LABIRINTO.md`](hw/CHECKLIST_POSICIONAMENTO_LABIRINTO.md).)*
 
 ![Calendário 2026/2](https://github.com/fcte-pi1/template/blob/main/docs/figs/Calendario.png?raw=true)
 

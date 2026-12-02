@@ -3,21 +3,22 @@
 | Pasta | Conteúdo | Tecnologias |
 |:---|:---|:---|
 | [`firmware/robo`](firmware/robo) | Firmware oficial do robô (3x VL53L0X) | C++, Arduino-ESP32, PlatformIO |
+| [`firmware/geral`](firmware/geral) | Firmware unificado (prova autônoma + menu/comandos de bancada) | C++, Arduino-ESP32, PlatformIO |
 | [`firmware/gateway`](firmware/gateway) | Firmware do gateway de bancada: recebe o ESP-NOW e escreve JSON na serial | C++, ArduinoJson, PlatformIO |
 | [`firmware/bancada`](firmware/bancada) | Firmware interativo de comissionamento e testes graduais na bancada | C++, Arduino-ESP32, PlatformIO |
 | [`firmware/diagnostico_tof`](firmware/diagnostico_tof) | Utilitário para diagnóstico e auto-scan de 1 sensor VL53L0X | C++, Arduino-ESP32, PlatformIO |
 | [`firmware/lib/calibracao`](firmware/lib/calibracao) | Fonte única de pinagem (`PinosRobo.h`) e calibração (`CalibracaoRobo.h`) | C++ (somente cabeçalhos) |
 | [`firmware/lib/telemetria`](firmware/lib/telemetria) | Contrato de dados em C++, compartilhado por robô, gateway e bancada | C++ (somente cabeçalhos) |
-| [`backend`](backend) | Ingestão da telemetria, WebSocket e API REST | Python 3.11, FastAPI |
-| [`frontend`](frontend) | Painel web | React, Vite, Vitest |
+| [`backend`](backend) | Ingestão da telemetria, WebSocket e API REST (histórico e comandos) | Python 3.11+, FastAPI |
+| [`frontend`](frontend) | Painel web | React, Vite, Vitest, Playwright |
 
-A arquitetura completa está no [Projeto conceitual de software](../docs/4.4%20-%20Projeto%20conceitual%20de%20software.md) (doc 4.4).
+A arquitetura completa está no [Projeto conceitual de software](../docs/4.4%20-%20Projeto%20conceitual%20de%20software.md) (doc 4.4). No Linux e no macOS, o atalho [`../run.sh`](../run.sh) sobe backend, frontend e controle remoto sincronizado com um único comando.
 
 ---
 
 ## Rodando o sistema com o simulador
 
-Com o simulador, o backend gera a mesma telemetria do gateway e o painel funciona de ponta a ponta sem o robô. São dois terminais do PowerShell abertos ao mesmo tempo: um para o backend e outro para o frontend. Os comandos abaixo partem da pasta raiz do repositório.
+Com o simulador, o backend gera a mesma telemetria do gateway e o painel funciona de ponta a ponta sem o robô. No Linux/macOS você pode rodar `./run.sh --simulador` diretamente da raiz; no Windows, abra dois terminais do PowerShell ao mesmo tempo (um para o backend e outro para o frontend). Os comandos abaixo partem da pasta raiz do repositório.
 
 **Pré-requisitos:** Python 3.11 e Node.js 22 instalados.
 

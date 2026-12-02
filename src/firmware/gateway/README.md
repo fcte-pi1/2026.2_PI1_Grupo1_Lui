@@ -24,8 +24,8 @@ pio run -e esp32dev -t upload
 pio device monitor -b 115200
 ```
 
-O robô deve estar gravado com o firmware de `src/firmware/robo` (ESP32 que envia a 1 Hz).
-Ambos usam **canal Wi-Fi 1** (`TELEMETRIA_CANAL_WIFI` em `lib/telemetria/src/TelemetriaConfig.h`) e **broadcast**, então **não é preciso parear MACs**.
+O robô deve estar gravado com o firmware de `src/firmware/robo` ou `src/firmware/geral` (ESP32 que envia a 1 Hz).
+Ambos usam **canal Wi-Fi 1** (`TELEMETRIA_CANAL_WIFI` em `lib/telemetria/src/TelemetriaConfig.h`) e **broadcast**, então **não é preciso parear MACs**. Caracteres recebidos pela Serial USB do gateway (como `k`, `g`, `j`, `l`, `n`, `r`, `s`, `d`) são retransmitidos por broadcast ESP-NOW ao robô.
 
 ## Formato da saída
 

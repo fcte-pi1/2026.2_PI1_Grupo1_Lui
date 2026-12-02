@@ -1,17 +1,14 @@
 # _Frontend_
 
-Esta pasta deverá armazenar arquivos referentes a:
+Painel web de telemetria, diagnóstico ao vivo e replay de corridas do Micromouse, desenvolvido com **React**, **Vite**, **Vitest** e **Playwright**:
 
-- Código-fonte da interface: componentes, páginas, estilos e lógica de apresentação, organizados conforme o framework utilizado ([React](https://react.dev/), [Vue](https://vuejs.org/), [Angular](https://angular.io/) etc.).
-- Arquivos de marcação e estilo estáticos: `index.html`, arquivos `.css`, `.scss` ou `.sass` de estilização global.
-- Arquivos de definição de dependências: `package.json` e `package-lock.json` (ou `yarn.lock`) com todas as bibliotecas utilizadas.
-- Arquivos de configuração do bundler/toolchain: `vite.config.js`, `webpack.config.js`, `tsconfig.json` etc.
-- Arquivos de configuração de ambiente: `.env.example` com as variáveis de ambiente públicas necessárias (ex.: URL base da API).
-- Arquivos de containerização: `Dockerfile` e `docker-compose.yml`, caso a aplicação seja servida via contêiner.
+- **`src/`:** páginas (`Painel.jsx`), componentes (`Labirinto`, `HistoricoCorridas`, `ReplayCorrida`, `PainelDiagnosticoLogs`, indicadores de status/bateria/RF) e serviços (WebSocket `/ws/telemetria`, acúmulo de paredes em `labirinto.js` e API REST `/api/corridas` e `/api/comandos`).
+- **`e2e/`:** suíte Playwright ponta a ponta (funcional, layout desktop `1366x768` / `1920x1080` e layout móvel `360x640` / `412x915`).
+- Controles integrados no cabeçalho para envio de comandos ao gateway quando conectado: seletor direto de geometria (`4x4`, `8x4`, `12x4`), botão **Pista (g)** e botão **Resolver (`k`)**.
 
 ## Como Executar
 
-Para instalar as dependências e executar a aplicação localmente:
+Para subir tudo integrado no Linux/macOS (backend + frontend + abertura do navegador + controle remoto), execute `./run.sh` na raiz do repositório. Para rodar o frontend isoladamente a partir de `src/frontend/`:
 
 ```bash
 # Instalar dependências
@@ -26,8 +23,9 @@ npm test
 # Executar os testes uma vez, com relatório de cobertura em coverage/
 npm run test:coverage
 
-# Verificar o código com o ESLint
+# Verificar o código com o ESLint e gerar build de produção
 npm run lint
+npm run build
 ```
 
 O workflow [`frontend-ci.yml`](../../.github/workflows/frontend-ci.yml) roda lint, testes com cobertura e build em todo PR que altere `src/frontend` ou `src/backend` e publica a tabela de cobertura no resumo da execução. Um segundo job roda os testes E2E e publica o relatório HTML do Playwright no artefato `relatorio-e2e`. O formato das mensagens recebidas pelo WebSocket está no [contrato de dados](../README.md#contrato-de-dados).

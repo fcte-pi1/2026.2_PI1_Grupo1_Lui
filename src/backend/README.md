@@ -15,6 +15,7 @@ O formato das mensagens é o [contrato de dados](../README.md#contrato-de-dados)
 | Simulador de corridas (`app/simulador`) | Pronto |
 | Persistência e ciclo de vida (`app/servicos`, `app/banco.py`) | Implementados (RF-SFT07) |
 | API REST do histórico (`/api/corridas`) | Implementada |
+| API REST de comandos remotos (`/api/comandos/largada`, `/geometria`, `/enviar`) | Implementada |
 
 ## Estrutura
 
@@ -25,7 +26,7 @@ backend/
 ├── app/
 │   ├── main.py            # criar_app() e a instância usada pelo Uvicorn
 │   ├── config.py          # Variáveis de ambiente (fonte da telemetria e simulador)
-│   ├── api/               # GET /health e WebSocket /ws/telemetria
+│   ├── api/               # /health, /ws/telemetria, /api/corridas e /api/comandos
 │   ├── ingestao/          # Fontes de telemetria (serial e simulador) e difusão
 │   ├── simulador/         # Pistas, robô virtual com flood fill e gerador de telemetria
 │   ├── servicos/          # Ciclo de vida da corrida
@@ -61,8 +62,9 @@ uvicorn app.main:app --reload
 - Documentação interativa da API: <http://127.0.0.1:8000/docs>
 - Telemetria em tempo real: `ws://127.0.0.1:8000/ws/telemetria`
 - Histórico: `http://127.0.0.1:8000/api/corridas`; detalhe e leituras: `/api/corridas/{id}`
+- Comandos remotos via Gateway: `POST /api/comandos/largada` (`k`), `POST /api/comandos/geometria` (`g`/`j`/`l`/`n`) e `POST /api/comandos/enviar` (usado também por `scripts/controle_remoto.py --backend`)
 
-O painel roda em outra porta (Vite), então a API REST responde com CORS. A variável `CORS_ORIGENS` lista, separadas por vírgula, as origens liberadas (padrão `*`; a API só aceita `GET`).
+O painel roda em outra porta (Vite), então a API REST responde com CORS. A variável `CORS_ORIGENS` lista, separadas por vírgula, as origens liberadas (padrão `*`; métodos `GET` e `POST`).
 
 ## Persistência das corridas (RF-SFT07)
 
@@ -71,7 +73,7 @@ O backend mapeia as tabelas `Corrida` e `Leitura` do schema `armazena`, criado p
 Em produção, aplique o script uma vez e aponte a URL para o schema `armazena`. Exemplo no PowerShell (use as credenciais locais do seu MySQL):
 
 ```powershell
-mysql -u usuario -p < migrationsrmazena.sql
+mysql -u usuario -p < migrations\armazena.sql
 $env:DATABASE_URL = "mysql+pymysql://usuario:senha@localhost:3306/armazena"
 ```
 
@@ -82,7 +84,7 @@ Sem `DATABASE_URL`, o backend usa o SQLite `corridas.db` nesta pasta, criado pel
 Desde a correção da #142, os ENUMs também valem no SQLite (viram `CHECK`). Um `corridas.db` criado antes disso continua com a estrutura antiga e pode guardar orientações abreviadas (`N`, `S`, `L`, `O`): a listagem abre, mas o detalhe dessas corridas responde 500. O arquivo é só de desenvolvimento, então o caminho é apagá-lo e deixar o backend criar outro na próxima execução:
 
 ```powershell
-Remove-Item corridas.db    # com o backend parado, dentro de srcackend
+Remove-Item corridas.db    # com o backend parado, dentro de src\backend
 ```
 
 No Linux e no macOS: `rm corridas.db`. Se quiser guardar as corridas antigas, renomeie o arquivo em vez de apagar.
@@ -203,7 +205,7 @@ Os testes de persistência rodam sempre no SQLite e, quando a variável `MYSQL_T
 ```powershell
 docker run -d --name pi1-mysql-teste -e MYSQL_ROOT_PASSWORD=teste_pi1 -p 3307:3306 mysql:8.0
 # espere uns 20 s até o MySQL aceitar conexões
-Get-Content migrationsrmazena.sql | docker exec -i pi1-mysql-teste mysql -uroot -pteste_pi1
+Get-Content migrations\armazena.sql | docker exec -i pi1-mysql-teste mysql -uroot -pteste_pi1
 $env:MYSQL_TEST_URL = "mysql+pymysql://root:teste_pi1@127.0.0.1:3307/armazena"
 .\.venv\Scripts\python -m pytest -m mysql
 docker rm -f pi1-mysql-teste    # ao terminar
