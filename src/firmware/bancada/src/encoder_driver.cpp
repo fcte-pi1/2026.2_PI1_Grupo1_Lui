@@ -10,29 +10,27 @@ static volatile int32_t s_ticks_right = 0;
 static bool s_invert_l = false;
 static bool s_invert_r = false;
 
-// Rotina de Interrupção de Alta Prioridade - Encoder Esquerdo (Canal A no GPIO 36)
+// Rotina de Interrupção de Alta Prioridade - Encoder Esquerdo (Canal A no GPIO 34)
 void IRAM_ATTR isr_encoder_left(void) {
-    // Leitura rápida do Canal B (GPIO 39 - VN)
+    // Leitura rápida do Canal B (GPIO 35)
     int step = digitalRead(PIN_ENC1_B) ? -1 : 1;
-    if (s_invert_l) step = -step;
+    if (CAL_RODAS_LADOS_TROCADOS ? s_invert_r : s_invert_l) step = -step;
     s_ticks_left += step;
 }
 
-// Rotina de Interrupção de Alta Prioridade - Encoder Direito (Canal A no GPIO 35)
+// Rotina de Interrupção de Alta Prioridade - Encoder Direito (Canal A no GPIO 32)
 void IRAM_ATTR isr_encoder_right(void) {
-    // Leitura rápida do Canal B (GPIO 2)
+    // Leitura rápida do Canal B (GPIO 33)
     int step = digitalRead(PIN_ENC2_B) ? 1 : -1;
-    if (s_invert_r) step = -step;
+    if (CAL_RODAS_LADOS_TROCADOS ? s_invert_l : s_invert_r) step = -step;
     s_ticks_right += step;
 }
 
 void encoder_init(void) {
-    // GPIO 36 (VP), GPIO 39 (VN) e GPIO 35 são pinos INPUT ONLY puros (sem resistores internos)
+    // GPIO 34 e 35 são INPUT ONLY puros (sem pull-up interno); GPIO 32 e 33 têm pull-up interno.
     pinMode(PIN_ENC1_A, INPUT);
     pinMode(PIN_ENC1_B, INPUT);
-    pinMode(PIN_ENC2_A, INPUT);
-
-    // GPIO 2 possui pull-up interno no silício do ESP32
+    pinMode(PIN_ENC2_A, INPUT_PULLUP);
     pinMode(PIN_ENC2_B, INPUT_PULLUP);
 
     // Registra interrupções por borda de subida (RISING) no Canal A
@@ -44,14 +42,14 @@ void encoder_init(void) {
 
 int32_t encoder_get_ticks_left(void) {
     noInterrupts();
-    int32_t val = s_ticks_left;
+    int32_t val = CAL_RODAS_LADOS_TROCADOS ? s_ticks_right : s_ticks_left;
     interrupts();
     return val;
 }
 
 int32_t encoder_get_ticks_right(void) {
     noInterrupts();
-    int32_t val = s_ticks_right;
+    int32_t val = CAL_RODAS_LADOS_TROCADOS ? s_ticks_left : s_ticks_right;
     interrupts();
     return val;
 }

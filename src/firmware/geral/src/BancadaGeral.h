@@ -44,7 +44,7 @@ public:
           bateria_(bateria), led_(led), odometria_(odometria), executor_(executor),
           radioPronto_(radioPronto), modo_(BANCADA_INATIVA),
           timerLog_(100), timerTelemetria_(TELEMETRIA_PERIODO_MS),
-          pwmManual_(PWM_BASE_MOVIMENTO >= 160 ? PWM_BASE_MOVIMENTO : 160),
+          pwmManual_(PWM_BASE_MOVIMENTO),
           dirManualEsq_(0), dirManualDir_(0),
           inicioManobraMs_(0), bateriaMv_(0) {}
 
@@ -251,6 +251,9 @@ public:
             case 'H':
                 imprimirMenu(ciclo);
                 return true;
+            case '?':
+                Serial.println(CAL_ROBO_CODINOME);
+                return true;
             default:
                 return false;
         }
@@ -310,7 +313,7 @@ private:
 
     void iniciarMotorUnico(int8_t esq, int8_t dir, const char* nome, uint32_t agoraMs) {
         abortar(agoraMs);
-        const int16_t pwmTeste = (pwmManual_ > 140) ? pwmManual_ : 140;
+        const int16_t pwmTeste = pwmManual_;
         encoders_.ler(seqEncIniEsq_, seqEncIniDir_);
         inicioManobraMs_ = agoraMs;
         modo_ = BANCADA_MOTOR_UNICO;

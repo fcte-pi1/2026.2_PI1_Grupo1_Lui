@@ -65,6 +65,7 @@ CicloProva* ciclo = nullptr;  // criado no setup(), depois de saber se o rádio 
 TemporizadorPeriodico temporizadorMedicao(5000);
 uint32_t tickMaximoUs = 0;
 uint32_t ticks = 0;
+static const char* const CODINOME_ROBO_BIN __attribute__((used)) = CAL_ROBO_CODINOME;
 
 void setup() {
     Serial.begin(115200);
@@ -138,6 +139,8 @@ static void processarComando(char cmd) {
         ciclo->paradaEmergencia((uint32_t)millis());
     } else if (cmd == 'd' || cmd == 'D') {
         imprimirDiagnostico();
+    } else if (cmd == '?') {
+        Serial.println(CAL_ROBO_CODINOME);
     }
 }
 

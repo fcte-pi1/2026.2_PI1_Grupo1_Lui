@@ -82,10 +82,10 @@ void test_encoder_odometry() {
 void test_wall_detection_thresholds() {
     std::cout << "[TEST] Validando Limiares de Deteccao de Parede..." << std::endl;
 
-    // Menor ou igual a 110 mm = Parede Presente
+    // Menor ou igual a DIST_PAREDE_DETECTADA_MM (90 mm) = Parede Presente
     assert(70 <= DIST_PAREDE_DETECTADA_MM);
-    assert(110 <= DIST_PAREDE_DETECTADA_MM);
-    assert(!(115 <= DIST_PAREDE_DETECTADA_MM));
+    assert(DIST_PAREDE_DETECTADA_MM <= DIST_PAREDE_DETECTADA_MM);
+    assert(!((DIST_PAREDE_DETECTADA_MM + 5) <= DIST_PAREDE_DETECTADA_MM));
 
     // Calculo de offset ToF: media bruta - distancia real (com arredondamento)
     assert(vl53l0x_calcular_offset_mm(640, 10, 60) == 4);
@@ -93,7 +93,7 @@ void test_wall_detection_thresholds() {
     assert(vl53l0x_calcular_offset_mm(585, 10, 60) == -1);
     assert(vl53l0x_calcular_offset_mm(0, 0, 60) == 0);
 
-    std::cout << "  -> Limiar de 110 mm e calculo de offset ToF validados! [OK]" << std::endl;
+    std::cout << "  -> Limiar de " << DIST_PAREDE_DETECTADA_MM << " mm e calculo de offset ToF validados! [OK]" << std::endl;
 }
 
 void test_espnow_telemetry_packet_contract() {

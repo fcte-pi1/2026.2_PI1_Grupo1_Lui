@@ -84,9 +84,10 @@ void test_pwm_da_ponte_h(void) {
     TEST_ASSERT_EQUAL_UINT32(20000, PONTE_PWM_FREQ_HZ);
 }
 
-void test_montagem_sem_inversao_ate_a_bancada(void) {
-    // Valores iniciais; a conferência é o primeiro dia de bancada (R7).
-    TEST_ASSERT_FALSE(MOTOR_ESQ_INVERTIDO);
+void test_montagem_inversao_calibrada_em_bancada(void) {
+    // Chicotes motor+encoder trocados A<->B na placa; motor esquerdo (canal B) invertido (R7).
+    TEST_ASSERT_TRUE(RODAS_LADOS_TROCADOS);
+    TEST_ASSERT_TRUE(MOTOR_ESQ_INVERTIDO);
     TEST_ASSERT_FALSE(MOTOR_DIR_INVERTIDO);
     TEST_ASSERT_FALSE(ENCODER_ESQ_INVERTIDO);
     TEST_ASSERT_FALSE(ENCODER_DIR_INVERTIDO);
@@ -107,7 +108,7 @@ void test_sensores_tof(void) {
 }
 
 void test_limiar_de_parede(void) {
-    TEST_ASSERT_EQUAL_UINT16(110, LIMIAR_PAREDE_MM);
+    TEST_ASSERT_EQUAL_UINT16(90, LIMIAR_PAREDE_MM);
     TEST_ASSERT_EQUAL_UINT16(5, HISTERESE_PAREDE_MM);
 }
 
@@ -132,7 +133,7 @@ int main(void) {
     RUN_TEST(test_constantes_fisicas);
     RUN_TEST(test_celula_do_regulamento);
     RUN_TEST(test_pwm_da_ponte_h);
-    RUN_TEST(test_montagem_sem_inversao_ate_a_bancada);
+    RUN_TEST(test_montagem_inversao_calibrada_em_bancada);
     RUN_TEST(test_sensores_tof);
     RUN_TEST(test_limiar_de_parede);
     RUN_TEST(test_distancias_frontais_do_avanco);

@@ -13,7 +13,7 @@ static portMUX_TYPE travaContagens = portMUX_INITIALIZER_UNLOCKED;
 // de montagem de hardware/Pinos.h aplicada por cima.
 static void IRAM_ATTR aoPulsoEsq() {
     int32_t passo = digitalRead(PINO_ENCODER_ESQ_B) ? -1 : 1;
-    if (ENCODER_ESQ_INVERTIDO) passo = -passo;
+    if (RODAS_LADOS_TROCADOS ? ENCODER_DIR_INVERTIDO : ENCODER_ESQ_INVERTIDO) passo = -passo;
     portENTER_CRITICAL_ISR(&travaContagens);
     contagemEsq += passo;
     portEXIT_CRITICAL_ISR(&travaContagens);
@@ -21,7 +21,7 @@ static void IRAM_ATTR aoPulsoEsq() {
 
 static void IRAM_ATTR aoPulsoDir() {
     int32_t passo = digitalRead(PINO_ENCODER_DIR_B) ? 1 : -1;
-    if (ENCODER_DIR_INVERTIDO) passo = -passo;
+    if (RODAS_LADOS_TROCADOS ? ENCODER_ESQ_INVERTIDO : ENCODER_DIR_INVERTIDO) passo = -passo;
     portENTER_CRITICAL_ISR(&travaContagens);
     contagemDir += passo;
     portEXIT_CRITICAL_ISR(&travaContagens);
@@ -41,22 +41,27 @@ void Encoders::iniciar() {
 
 int32_t Encoders::esq() const {
     portENTER_CRITICAL(&travaContagens);
-    const int32_t v = contagemEsq;
+    const int32_t v = RODAS_LADOS_TROCADOS ? contagemDir : contagemEsq;
     portEXIT_CRITICAL(&travaContagens);
     return v;
 }
 
 int32_t Encoders::dir() const {
     portENTER_CRITICAL(&travaContagens);
-    const int32_t v = contagemDir;
+    const int32_t v = RODAS_LADOS_TROCADOS ? contagemEsq : contagemDir;
     portEXIT_CRITICAL(&travaContagens);
     return v;
 }
 
 void Encoders::ler(int32_t& esq, int32_t& dir) {
     portENTER_CRITICAL(&travaContagens);
-    esq = contagemEsq;
-    dir = contagemDir;
+    if (RODAS_LADOS_TROCADOS) {
+        esq = contagemDir;
+        dir = contagemEsq;
+    } else {
+        esq = contagemEsq;
+        dir = contagemDir;
+    }
     portEXIT_CRITICAL(&travaContagens);
 }
 

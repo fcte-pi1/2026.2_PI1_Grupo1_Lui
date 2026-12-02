@@ -66,11 +66,19 @@ void tb6612_init(void) {
 }
 
 void tb6612_set_motor_left(int16_t speed) {
-    apply_motor_channel(PIN_AIN1, PIN_AIN2, PIN_PWMA, LEDC_CH_PWMA, speed, s_invert_left);
+    if (CAL_RODAS_LADOS_TROCADOS) {
+        apply_motor_channel(PIN_BIN1, PIN_BIN2, PIN_PWMB, LEDC_CH_PWMB, speed, s_invert_left);
+    } else {
+        apply_motor_channel(PIN_AIN1, PIN_AIN2, PIN_PWMA, LEDC_CH_PWMA, speed, s_invert_left);
+    }
 }
 
 void tb6612_set_motor_right(int16_t speed) {
-    apply_motor_channel(PIN_BIN1, PIN_BIN2, PIN_PWMB, LEDC_CH_PWMB, speed, s_invert_right);
+    if (CAL_RODAS_LADOS_TROCADOS) {
+        apply_motor_channel(PIN_AIN1, PIN_AIN2, PIN_PWMA, LEDC_CH_PWMA, speed, s_invert_right);
+    } else {
+        apply_motor_channel(PIN_BIN1, PIN_BIN2, PIN_PWMB, LEDC_CH_PWMB, speed, s_invert_right);
+    }
 }
 
 void tb6612_set_motors(int16_t speed_left, int16_t speed_right) {

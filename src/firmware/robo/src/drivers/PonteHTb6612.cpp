@@ -58,8 +58,13 @@ void PonteHTb6612::iniciar() {
 }
 
 void PonteHTb6612::aplicar(int16_t pwmEsq, int16_t pwmDir) {
-    aplicarRoda(PINO_PONTE_AIN1, PINO_PONTE_AIN2, PINO_PONTE_PWMA, CANAL_PWM_ESQ, pwmEsq);
-    aplicarRoda(PINO_PONTE_BIN1, PINO_PONTE_BIN2, PINO_PONTE_PWMB, CANAL_PWM_DIR, pwmDir);
+    if (RODAS_LADOS_TROCADOS) {
+        aplicarRoda(PINO_PONTE_BIN1, PINO_PONTE_BIN2, PINO_PONTE_PWMB, CANAL_PWM_DIR, pwmEsq);
+        aplicarRoda(PINO_PONTE_AIN1, PINO_PONTE_AIN2, PINO_PONTE_PWMA, CANAL_PWM_ESQ, pwmDir);
+    } else {
+        aplicarRoda(PINO_PONTE_AIN1, PINO_PONTE_AIN2, PINO_PONTE_PWMA, CANAL_PWM_ESQ, pwmEsq);
+        aplicarRoda(PINO_PONTE_BIN1, PINO_PONTE_BIN2, PINO_PONTE_PWMB, CANAL_PWM_DIR, pwmDir);
+    }
 }
 
 void PonteHTb6612::frear() {

@@ -23,6 +23,7 @@ except ImportError:
     print("Instale com: pip install pyserial  (ou execute com src/backend/.venv/bin/python)")
     sys.exit(1)
 
+from _ansi_banner import formatar_banner_extra  # noqa: E402
 from diagnostico_cores import (  # noqa: E402
     BADGES_DOMINIO,
     Cor,
@@ -238,7 +239,11 @@ def main():
                 print(f"{Cor.CINZA}[*] Encerrando controle remoto.{Cor.RESET}")
                 break
 
-            if cmd.lower() in ("h", "?"):
+            if cmd == "?":
+                imprimir_seguro(formatar_banner_extra())
+                continue
+
+            if cmd.lower() == "h":
                 exibir_cabecalho(porta)
                 continue
 

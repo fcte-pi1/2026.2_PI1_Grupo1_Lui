@@ -52,6 +52,7 @@ struct ParametrosExecutor {
     uint32_t ajudaStallRampaMs;       // duração da rampa até o reforço máximo
     uint8_t ajudaStallMaxPwm;         // reforço máximo de PWM contra atrito estático
     // Wall-squaring (alinhamento traseiro) e recuo de desatolamento
+    bool usarAlinhamentoTraseiro;     // false: pula wall-squaring apos curvas (evita stall/brownout)
     int16_t pwmAlinhamentoTras;       // PWM de ré em malha aberta para encostar na parede de trás
     uint32_t tempoMinAlinhamentoTrasMs;
     uint32_t janelaParadaAlinhamentoMs;
@@ -103,6 +104,7 @@ public:
         p.ajudaStallInicioMs = 150;
         p.ajudaStallRampaMs = 550;
         p.ajudaStallMaxPwm = 40;
+        p.usarAlinhamentoTraseiro = USAR_WALL_SQUARING;
         p.pwmAlinhamentoTras = (int16_t)(PWM_BASE_MOVIMENTO > 15 ? PWM_BASE_MOVIMENTO - 15 : PWM_MINIMO);
         p.tempoMinAlinhamentoTrasMs = 140;
         p.janelaParadaAlinhamentoMs = 80;
@@ -215,7 +217,7 @@ public:
     }
 
     bool iniciarAlinhamentoTraseiro(uint32_t agoraMs) override {
-        if (fase_ != FASE_OCIOSO) return false;
+        if (!p_.usarAlinhamentoTraseiro || fase_ != FASE_OCIOSO) return false;
         primeiroAvanco_ = false;
         encEsq0_ = odometria_.encEsq();
         encDir0_ = odometria_.encDir();

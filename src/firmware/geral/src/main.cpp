@@ -55,6 +55,7 @@ RadioGeral radio;
 RegistroGeral registro;
 CicloProva* ciclo = nullptr;
 BancadaGeral* bancada = nullptr;
+static const char* const CODINOME_ROBO_BIN __attribute__((used)) = CAL_ROBO_CODINOME;
 
 static bool emProvaAtiva() {
     if (ciclo == nullptr) return false;

@@ -24,6 +24,7 @@ constexpr float ODOM_ESCALA_RETO = CAL_ODOM_ESCALA_RETO;
 constexpr float COMPENSACAO_LARGADA_MM = CAL_COMPENSACAO_LARGADA_MM;
 
 // Sentidos de montagem (achado R7). Valores configurados em CalibracaoRobo.h.
+const bool RODAS_LADOS_TROCADOS = CAL_RODAS_LADOS_TROCADOS;
 const bool MOTOR_ESQ_INVERTIDO = CAL_MOTOR_ESQ_INVERTIDO;
 const bool MOTOR_DIR_INVERTIDO = CAL_MOTOR_DIR_INVERTIDO;
 const bool ENCODER_ESQ_INVERTIDO = CAL_ENCODER_ESQ_INVERTIDO;
@@ -42,10 +43,11 @@ const uint8_t PWM_MAXIMO_MOVIMENTO = CAL_PWM_MAXIMO_MOVIMENTO;
 constexpr float PWM_POR_MM_S = (float)(PWM_BASE_MOVIMENTO - PWM_MINIMO) / 150.0f;
 
 // Rampas de aceleracao/desaceleracao e curva sem IMU (calibracao de pista).
-const uint32_t TEMPO_RAMPA_PARTIDA_MS = 120;
+const uint32_t TEMPO_RAMPA_PARTIDA_MS = 200;
 constexpr float DIST_DESACELERACAO_MM = 35.0f;
 constexpr float VEL_MIN_APROXIMACAO_MM_S = 65.0f;
 constexpr float CURVA_ANTECIPACAO_FREIO_GRAUS = CAL_CURVA_ANTECIPACAO_FREIO_GRAUS;
+const bool USAR_WALL_SQUARING = CAL_USAR_WALL_SQUARING;
 
 // --- Labirinto (regulamento) ---
 constexpr uint16_t CELULA_MM = CAL_CELULA_MM;

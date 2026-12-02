@@ -80,7 +80,7 @@ static float calCurvaAntecipacaoGraus = CURVA_ANTECIPACAO_FREIO_GRAUS;
 static float calDistLateralIdealMm = DIST_IDEAL_PAREDE_LATERAL_MM;
 static uint16_t calDistEncostoFrontalMm = DIST_ENCOSTO_FRONTAL_MM;
 static int16_t calPwmTeste = PWM_BASE_MOVIMENTO;
-static int16_t calPwmManual = (PWM_BASE_MOVIMENTO >= 160) ? PWM_BASE_MOVIMENTO : 160;
+static int16_t calPwmManual = PWM_BASE_MOVIMENTO;
 static int8_t manualDirL = 0;
 static int8_t manualDirR = 0;
 static uint32_t last_manual_log_ms = 0;
@@ -747,11 +747,11 @@ void executarAvancoUmaCelula(void) {
                 break;
             }
 
-            // Rampa suave de partida nos primeiros 120 ms (evita tranco na roda boba e patinação)
+            // Rampa suave de partida nos primeiros 200 ms (evita pico de corrente e tranco)
             int16_t pwm_base = calPwmTeste;
             uint32_t tempo_corrido = now - start_time;
-            if (tempo_corrido < 120) {
-                pwm_base = map(tempo_corrido, 0, 120, CAL_PWM_MINIMO, calPwmTeste);
+            if (tempo_corrido < 200) {
+                pwm_base = map(tempo_corrido, 0, 200, CAL_PWM_MINIMO, calPwmTeste);
             }
 
             int16_t pwm_l = pwm_base;
@@ -1128,6 +1128,9 @@ void loop() {
             case 'h':
             case 'H':
                 exibirMenuPrincipal();
+                break;
+            case '?':
+                Serial.println(CAL_ROBO_CODINOME);
                 break;
             default:
                 break;

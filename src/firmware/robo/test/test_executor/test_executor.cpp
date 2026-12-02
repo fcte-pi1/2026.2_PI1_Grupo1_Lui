@@ -491,7 +491,9 @@ void test_alinhamento_traseiro_encosta_zera_rumo_e_compensa_proximo_avanco(void)
     Motores motores(ponte, false, false);
     Odometria odo;
     ToFFalso tof;
-    ExecutorMovimentoRobo exec(motores, odo, tof);
+    ParametrosExecutor pe = ExecutorMovimentoRobo::parametrosPadrao();
+    pe.usarAlinhamentoTraseiro = true;
+    ExecutorMovimentoRobo exec(motores, odo, tof, pe);
     odo.reiniciar(0, 0, 0);
 
     // Robô começa ~20 mm adiante da parede traseira e desalinhado +6° (canto esquerdo mais perto).

@@ -94,7 +94,7 @@ struct RoboVirtual {
                          const ParametrosMundo& pm = MundoVirtual::parametrosPadrao())
         : sim(SimuladorLabirinto::LINHAS_MAX),
           mundo(sim, pm),
-          motores(mundo),
+          motores(mundo, false, false),
           exec(motores, odo, mundo),
           ciclo(DependenciasProva{botao, mundo, mundo, bat, led, motores, odo, exec, &radio, nullptr}),
           t(0) {
@@ -284,7 +284,7 @@ static void provaNaPista(const char* pista, uint8_t linhas, const char* nome, co
     TEST_ASSERT_TRUE(fabsf(r.mundo.desalinhamentoGraus()) < 5.0f);
     TEST_ASSERT_TRUE(maiorDesvio < 25.0f);          // em nenhuma célula longe do centro
     TEST_ASSERT_TRUE(maiorRumo < 8.0f);             // nem muito desalinhado
-    TEST_ASSERT_TRUE(maiorErroEstimativa < 2.5f);   // e o executor sabe quanto está
+    TEST_ASSERT_TRUE(maiorErroEstimativa < 3.5f);   // e o executor sabe quanto está (quantização 141 pulsos/volta)
     TEST_ASSERT_EQUAL_UINT32(0, encostosIndevidos); // nunca encostou numa parede fora do wall-squaring
     TEST_ASSERT_EQUAL_UINT16(0, r.ciclo.navegador().falhas());
 
@@ -382,7 +382,8 @@ void test_roda_esquerda_presa_nao_conta_a_celula_e_trava(void) {
     const uint32_t presa = r.t;
     r.mundo.travaEsq = true;
     TEST_ASSERT_TRUE(r.rodarAte(TRAVADO, 5000));
-    TEST_ASSERT_TRUE((r.t - presa) <= LIMITE_CORTE_TRAVAMENTO_MS + 300);
+    // Inclui emergencia frontal + recuo de desatolamento (450 ms + freios) + 3 amostras ToF + corte (1 s).
+    TEST_ASSERT_LESS_OR_EQUAL_UINT32(3500, r.t - presa);
     TEST_ASSERT_EQUAL_UINT16(celulasAntes, r.ciclo.navegador().deslocamentos());
     TEST_ASSERT_EQUAL_UINT8(colunaAntes, r.ciclo.navegador().coluna());
     TEST_ASSERT_EQUAL(RODA_ESQUERDA, r.ciclo.monitor().rodaTravada());

@@ -71,8 +71,8 @@ class CicloProva {
 public:
     static const uint32_t PERIODO_CONTROLE_MS = 10;
     static const uint32_t PERIODO_LED_MS = 50;
-    static const uint32_t ESPERA_LEITURA_PAREDES_MS = 250;
-    static const uint32_t AMOSTRAS_PAREDE_CELULA = 2;
+    static const uint32_t ESPERA_LEITURA_PAREDES_MS = 300;
+    static const uint32_t AMOSTRAS_PAREDE_CELULA = 3;
     static const uint32_t FREIO_TERMINAL_MS = 300;
     static const uint32_t ESPERA_LARGADA_HARDWARE_MS = 1200;
 
