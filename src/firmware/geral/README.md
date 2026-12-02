@@ -7,7 +7,14 @@ Combina em um único binário para o ESP32 do robô:
 ## Gravação
 
 ```bash
+# Padrão validado nos 3 labirintos oficiais (CAL_ODOM_ESCALA_RETO = 0.95)
 src/backend/.venv/bin/pio run -d src/firmware/geral -e esp32dev -t upload
+
+# Variante geral-alto (CAL_ODOM_ESCALA_RETO = 0.96)
+src/backend/.venv/bin/pio run -d src/firmware/geral -e geral-alto -t upload
+
+# Variante geral-baixo (CAL_ODOM_ESCALA_RETO = 0.94)
+src/backend/.venv/bin/pio run -d src/firmware/geral -e geral-baixo -t upload
 ```
 
 ## Comandos (Serial 115200 bps ou ESP-NOW via Gateway / Site)
