@@ -29,16 +29,17 @@ export function procurarDistorcoes({ rolagemPermitida = [] } = {}) {
         const classes = typeof el.className === 'string' ? el.className.trim().split(/\s+/).filter(Boolean) : [];
         return el.tagName.toLowerCase() + classes.map((c) => `.${c}`).join('');
     };
-    const rolaSozinho = (el) => ['auto', 'scroll'].includes(getComputedStyle(el).overflowX);
-    const verificar = (filho, pai) => {
+    const rolaHorizontal = (el) => ['auto', 'scroll'].includes(getComputedStyle(el).overflowX);
+    const rolaVertical = (el) => ['auto', 'scroll'].includes(getComputedStyle(el).overflowY);
+    const verificar = (filho, pai, { ignorarH = false, ignorarV = false } = {}) => {
         const f = caixa(filho);
         const p = caixa(pai);
         if (f.width === 0 && f.height === 0) return;
         const fora = [
-            f.left < p.left - TOLERANCIA && `${Math.round(p.left - f.left)} px à esquerda`,
-            f.right > p.right + TOLERANCIA && `${Math.round(f.right - p.right)} px à direita`,
-            f.top < p.top - TOLERANCIA && `${Math.round(p.top - f.top)} px acima`,
-            f.bottom > p.bottom + TOLERANCIA && `${Math.round(f.bottom - p.bottom)} px abaixo`,
+            !ignorarH && f.left < p.left - TOLERANCIA && `${Math.round(p.left - f.left)} px à esquerda`,
+            !ignorarH && f.right > p.right + TOLERANCIA && `${Math.round(f.right - p.right)} px à direita`,
+            !ignorarV && f.top < p.top - TOLERANCIA && `${Math.round(p.top - f.top)} px acima`,
+            !ignorarV && f.bottom > p.bottom + TOLERANCIA && `${Math.round(f.bottom - p.bottom)} px abaixo`,
         ].filter(Boolean);
         if (fora.length) problemas.push(`${nome(filho)} passa de ${nome(pai)} (${fora.join(', ')})`);
     };
@@ -54,26 +55,30 @@ export function procurarDistorcoes({ rolagemPermitida = [] } = {}) {
         if (container) for (const filho of container.children) verificar(filho, container);
     }
 
-    // Todo elemento de um cartão dentro do cartão, salvo o que fica numa área com
-    // rolagem própria (essa área é conferida abaixo).
+    // Todo elemento de um cartão dentro do cartão, salvo no eixo em que um ancestral
+    // interno possui rolagem própria (essa área é conferida na horizontal abaixo).
     const cartoes = document.querySelectorAll(
         '.indicador, [data-testid="labirinto-container"], .historico-geral-container, .replay-card'
     );
     for (const cartao of cartoes) {
         for (const elemento of cartao.querySelectorAll('*')) {
             let ancestral = elemento.parentElement;
-            let dentroDeRolagem = false;
+            let emRolagemH = false;
+            let emRolagemV = false;
             while (ancestral && ancestral !== cartao) {
-                if (rolaSozinho(ancestral)) dentroDeRolagem = true;
+                if (rolaHorizontal(ancestral)) emRolagemH = true;
+                if (rolaVertical(ancestral)) emRolagemV = true;
                 ancestral = ancestral.parentElement;
             }
-            if (!dentroDeRolagem) verificar(elemento, cartao);
+            if (!(emRolagemH && emRolagemV)) {
+                verificar(elemento, cartao, { ignorarH: emRolagemH, ignorarV: emRolagemV });
+            }
         }
     }
 
     for (const elemento of document.querySelectorAll('.painel-container *')) {
         if (rolagemPermitida.some((seletor) => elemento.matches(seletor))) continue;
-        if (rolaSozinho(elemento) && elemento.scrollWidth > elemento.clientWidth + TOLERANCIA) {
+        if (rolaHorizontal(elemento) && elemento.scrollWidth > elemento.clientWidth + TOLERANCIA) {
             problemas.push(`${nome(elemento)} precisa de rolagem horizontal (${elemento.scrollWidth} px em ${elemento.clientWidth} px)`);
         }
     }
