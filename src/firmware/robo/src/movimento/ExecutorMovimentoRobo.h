@@ -41,7 +41,8 @@ struct ParametrosExecutor {
     uint8_t amostrasMinimas;          // amostras com as duas paredes para corrigir o rumo
     float trechoMinimoMm;             // extensão mínima do trecho com as duas paredes
     // Rampas, saída pós-curva, malha fechada de velocidade e anti-travamento
-    uint32_t tempoRampaPartidaMs;     // rampa suave de aceleração na partida (0 = desliga)
+    uint32_t tempoRampaPartidaMs;     // rampa suave de aceleração na partida da reta (0 = desliga)
+    uint32_t tempoRampaCurvaMs;       // rampa curta de partida em curvas e recuo (0 = desliga)
     float distDesaceleracaoMm;        // distância final de desaceleração suave (0 = desliga)
     float velMinAproximacaoMmS;       // velocidade mínima na desaceleração da reta
     float distPosCurvaMm;             // trecho inicial mais suave logo após sair de uma curva
@@ -95,6 +96,7 @@ public:
         p.amostrasMinimas = 5;
         p.trechoMinimoMm = 60.0f;
         p.tempoRampaPartidaMs = TEMPO_RAMPA_PARTIDA_MS;
+        p.tempoRampaCurvaMs = 120;
         p.distDesaceleracaoMm = DIST_DESACELERACAO_MM;
         p.velMinAproximacaoMmS = VEL_MIN_APROXIMACAO_MM_S;
         p.distPosCurvaMm = 55.0f;
@@ -103,7 +105,7 @@ public:
         p.kiVelPwm = 0.25f;
         p.ajudaStallInicioMs = 150;
         p.ajudaStallRampaMs = 550;
-        p.ajudaStallMaxPwm = 40;
+        p.ajudaStallMaxPwm = 20;
         p.usarAlinhamentoTraseiro = USAR_WALL_SQUARING;
         p.pwmAlinhamentoTras = (int16_t)(PWM_BASE_MOVIMENTO > 15 ? PWM_BASE_MOVIMENTO - 15 : PWM_MINIMO);
         p.tempoMinAlinhamentoTrasMs = 140;
@@ -153,7 +155,7 @@ public:
         : motores_(motores), odometria_(odometria), tof_(tof), p_(p),
           parametrosCurva_(parametrosCurva(p)), conversor_(conversor),
           reta_(parametrosReta()), curva_(parametrosCurva_), fase_(FASE_OCIOSO),
-          sentido_(SENTIDO_ESQUERDA), curvasRestantes_(0), inicioMs_(0),
+          sentido_(SENTIDO_ESQUERDA), curvasRestantes_(0), inicioMs_(0), inicioGiroMs_(0),
           encEsq0_(0), encDir0_(0), deslocamento0Mm_(0.0f),
           alvoAtualPulsos_(p.alvoAvancoPulsos), compensacaoExtraPulsos_(0),
           ultimoAvancoParcialPulsos_(0), primeiroAvanco_(true), aposGiro_(false),
@@ -185,6 +187,7 @@ public:
         primeiroAvanco_ = false;  // ao girar em A1, a traseira deixa de estar no encosto de largada
         sentido_ = (giro == GIRO_ESQUERDA) ? SENTIDO_ESQUERDA : SENTIDO_DIREITA;
         curvasRestantes_ = (giro == GIRO_MEIA_VOLTA) ? 2 : 1;
+        inicioGiroMs_ = agoraMs;
         reiniciarPiVelocidade(agoraMs);
         comecarCurva(agoraMs);
         fase_ = FASE_GIRANDO;
@@ -503,6 +506,13 @@ private:
         }
     }
 
+    float fatorRampaCurva(uint32_t agoraMs) const {
+        if (p_.tempoRampaCurvaMs == 0) return 1.0f;
+        const uint32_t decorrido = (uint32_t)(agoraMs - inicioGiroMs_);
+        if (decorrido >= p_.tempoRampaCurvaMs) return 1.0f;
+        return 0.60f + 0.40f * ((float)decorrido / (float)p_.tempoRampaCurvaMs);
+    }
+
     float fatorVelocidadeAvanco(int32_t progressoPulsos, uint32_t agoraMs,
                                 bool frontalValida, uint16_t distFrontalMm) const {
         float fator = 1.0f;
@@ -584,7 +594,8 @@ private:
             return terminar(agoraMs, MOV_FALHOU, FALHA_TEMPO);
         }
 
-        comandar(s.velEsqMmS, s.velDirMmS, agoraMs);
+        const float fator = fatorRampaCurva(agoraMs);
+        comandar(s.velEsqMmS * fator, s.velDirMmS * fator, agoraMs);
         return MOV_EM_ANDAMENTO;
     }
 
@@ -713,11 +724,16 @@ private:
             return terminar(agoraMs, MOV_CONCLUIDO, FALHA_NENHUMA);
         }
 
+        float fatorRecuo = 1.0f;
+        if (p_.tempoRampaCurvaMs > 0 && decorrido < p_.tempoRampaCurvaMs) {
+            fatorRecuo = 0.65f + 0.35f * ((float)decorrido / (float)p_.tempoRampaCurvaMs);
+        }
+        const int16_t pwmBase = (int16_t)((float)p_.pwmRecuoDesatolar * fatorRecuo + 0.5f);
         int16_t corr = (int16_t)((float)(recEsq - recDir) * p_.kpSyncRecuo);
         if (corr > 20) corr = 20;
         if (corr < -20) corr = -20;
-        int16_t pwmE = (int16_t)(p_.pwmRecuoDesatolar - corr);
-        int16_t pwmD = (int16_t)(p_.pwmRecuoDesatolar + corr);
+        int16_t pwmE = (int16_t)(pwmBase - corr);
+        int16_t pwmD = (int16_t)(pwmBase + corr);
         if (pwmE < (int16_t)PWM_MINIMO) pwmE = (int16_t)PWM_MINIMO;
         if (pwmD < (int16_t)PWM_MINIMO) pwmD = (int16_t)PWM_MINIMO;
         if (pwmE > (int16_t)PWM_MAXIMO_MOVIMENTO) pwmE = (int16_t)PWM_MAXIMO_MOVIMENTO;
@@ -748,6 +764,7 @@ private:
     SentidoCurva sentido_;
     uint8_t curvasRestantes_;
     uint32_t inicioMs_;
+    uint32_t inicioGiroMs_;
     int32_t encEsq0_, encDir0_;
     float deslocamento0Mm_;
     int32_t alvoAtualPulsos_;

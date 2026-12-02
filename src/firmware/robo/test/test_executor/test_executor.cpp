@@ -575,6 +575,32 @@ void test_recuo_desatolamento_recua_reto_e_ajusta_proximo_avanco(void) {
     TEST_ASSERT_FLOAT_WITHIN(6.0f, (float)CELULA_MM, b.odo.deslocamentoMm());
 }
 
+void test_rampa_suave_na_curva_e_no_recuo_evita_degrau_inicial(void) {
+    const ParametrosExecutor p = ExecutorMovimentoRobo::parametrosPadrao();
+    TEST_ASSERT_EQUAL_UINT8(20, p.ajudaStallMaxPwm);
+    TEST_ASSERT_EQUAL_UINT32(120, p.tempoRampaCurvaMs);
+
+    // Curva: no primeiro tick (10 ms) aplica PWM mais suave que o regime permanente (~90),
+    // e após tempoRampaCurvaMs atinge o regime normal mantendo a precisão de 90°.
+    Bancada bGiro;
+    TEST_ASSERT_TRUE(bGiro.exec.iniciarGiro(GIRO_DIREITA, DIR_LESTE, 0));
+    bGiro.exec.atualizar(10);
+    const int16_t pwmCurvaInicio = bGiro.ponte.esq < 0 ? (int16_t)-bGiro.ponte.esq : bGiro.ponte.esq;
+    TEST_ASSERT_TRUE(pwmCurvaInicio >= (int16_t)PWM_MINIMO);
+    TEST_ASSERT_TRUE(pwmCurvaInicio < (int16_t)PWM_BASE_MOVIMENTO);
+    TEST_ASSERT_EQUAL(MOV_CONCLUIDO, bGiro.rodar());
+    TEST_ASSERT_FLOAT_WITHIN(2.0f, -90.0f, bGiro.odo.rumoGraus());
+
+    // Recuo de desatolamento: também inicia com rampa suave abaixo de pwmRecuoDesatolar.
+    Bancada bRecuo;
+    TEST_ASSERT_TRUE(bRecuo.exec.iniciarRecuoDesatolamento(0));
+    bRecuo.exec.atualizar(10);
+    const int16_t pwmRecuoInicio = bRecuo.ponte.esq < 0 ? (int16_t)-bRecuo.ponte.esq : bRecuo.ponte.esq;
+    TEST_ASSERT_TRUE(pwmRecuoInicio >= (int16_t)PWM_MINIMO);
+    TEST_ASSERT_TRUE(pwmRecuoInicio < p.pwmRecuoDesatolar);
+    TEST_ASSERT_EQUAL(MOV_CONCLUIDO, bRecuo.rodar());
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_parametros_padrao_partem_do_hw_firm);
@@ -610,5 +636,6 @@ int main(void) {
     RUN_TEST(test_compensacao_de_largada_vale_apenas_no_primeiro_avanco);
     RUN_TEST(test_alinhamento_traseiro_encosta_zera_rumo_e_compensa_proximo_avanco);
     RUN_TEST(test_recuo_desatolamento_recua_reto_e_ajusta_proximo_avanco);
+    RUN_TEST(test_rampa_suave_na_curva_e_no_recuo_evita_degrau_inicial);
     return UNITY_END();
 }

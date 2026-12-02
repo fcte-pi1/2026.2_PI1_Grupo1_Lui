@@ -124,13 +124,14 @@ Se ainda puderem incluir componentes de segurança na placa ilhada, estas 3 peç
 ### O que já está protegido no firmware atual
 - `CAL_USAR_WALL_SQUARING = false` em [`CalibracaoRobo.h`](../src/firmware/lib/calibracao/src/CalibracaoRobo.h) e [`ExecutorMovimentoRobo.h`](../src/firmware/robo/src/movimento/ExecutorMovimentoRobo.h): desliga a ré contra a parede após curvas (evita corrente de *stall* com os `+2,5 cm` de fios traseiros).
 - `TEMPO_RAMPA_PARTIDA_MS = 200 ms` (`55% → 100%`) e `DIST_DESACELERACAO_MM = 35 mm` aplicados no **avanço em reta** (`atualizarAvanco`).
-- Teto conservador (`CAL_PWM_BASE_MOVIMENTO = 90`, `CAL_PWM_MAXIMO_MOVIMENTO = 130`), curvas sem inversão no fim (`permitirReversao = false`), largada bloqueada abaixo de `6,80 V` e corte por travamento em `1 s` (`MonitorTravamento`).
+- `tempoRampaCurvaMs = 120 ms` aplicada no início de **curvas** (`60% → 100%` sem quebrar a continuidade da meia-volta de `180°`) e do **recuo de desatolamento** (`65% → 100%`).
+- `ajudaStallMaxPwm = 20` (reduzido de `40`), teto conservador (`CAL_PWM_BASE_MOVIMENTO = 90`, `CAL_PWM_MAXIMO_MOVIMENTO = 130`), curvas sem inversão no fim (`permitirReversao = false`), largada bloqueada abaixo de `6,80 V` e corte por travamento em `1 s` (`MonitorTravamento`).
 
-### Pontos pendentes e severidade (para avaliar/testar na próxima sessão)
+### Pontos aplicados e validações pendentes em pista
 
-| Ponto no firmware | Severidade real | Cenário de risco | Ação sugerida |
+| Ponto no firmware | Severidade real | Cenário de risco | Status |
 |---|---|---|---|
-| **`ajudaStallMaxPwm = 40` (`PWM 90 → 130` no travamento)** | **Baixa** *(sem bater)* → **Média-Alta** *(se enroscar em parede/quina)* | Em corrida limpa nunca ativa; porém, se prender em quina, injeta até `PWM 130` entre `150 ms` e `1000 ms` justamente com a roda em corrente máxima de *stall*. | - [ ] Avaliar redução de `40 → 20` em [`ExecutorMovimentoRobo.h`](../src/firmware/robo/src/movimento/ExecutorMovimentoRobo.h) e testar em pista. |
-| **Curva (`atualizarGiro`) sem rampa (`0 → PWM ~90`)** | **Baixa/Média** *(LiPo `≥ 7,7 V`)* → **Média** *(abaixo de `7,4 V`)* | Roda em toda curva. Funcionou `3×` seguidas no `4x4` com bateria cheia, mas nos logs houve quedas pontuais até `~6,34–6,47 V` durante manobras; se a LiPo baixar ou a chave falhar, pode dar *brownout*. | - [ ] Avaliar inclusão de rampa curta (`120–150 ms`) no início de `atualizarGiro()` e validar precisão de `90°`/`180°`. |
-| **Recuo de desatolamento (`atualizarRecuo` direto em `PWM 80`)** | **Baixa** | Só executa em exceção (`SUBFASE_DESATOLANDO`, máx. `450 ms`), recuando abaixo do PWM da reta. | - [ ] Opcional: aplicar a mesma rampa se mexer no executor. |
+| **`ajudaStallMaxPwm` (`40 → 20`)** | **Baixa** *(sem bater)* → **Média-Alta** *(se enroscar em parede/quina)* | Reduz o pico extra de PWM se a roda travar numa quina antes do corte de `1 s`. | ✅ Aplicado em [`ExecutorMovimentoRobo.h`](../src/firmware/robo/src/movimento/ExecutorMovimentoRobo.h) — validar em pista após gravar o firmware. |
+| **Curva (`atualizarGiro`) com rampa curta (`120 ms`)** | **Baixa/Média** *(LiPo `≥ 7,7 V`)* → **Média** *(abaixo de `7,4 V`)* | Suaviza a partida da curva (`60% → 100%` em `120 ms`) sem alterar a desaceleração final nem a continuidade da meia-volta `180°`. | ✅ Aplicado em [`ExecutorMovimentoRobo.h`](../src/firmware/robo/src/movimento/ExecutorMovimentoRobo.h) — validar precisão de `90°`/`180°` em pista. |
+| **Recuo de desatolamento (`atualizarRecuo`) com rampa (`120 ms`)** | **Baixa** | Suaviza a partida da ré de emergência (`65% → 100%` em `120 ms`). | ✅ Aplicado em [`ExecutorMovimentoRobo.h`](../src/firmware/robo/src/movimento/ExecutorMovimentoRobo.h). |
 | **LiPo 2S + chave geral (regra operacional)** | **Crítica** | Nos testes de pista houve queda intermitente parado (`7,9 V → 4,5–5,2 V`) por mau contato. | - [ ] Rodar na pista com LiPo carregada (`≥ 7,7 V`) e revisar soldas/contatos da chave liga-desliga antes da prova. |
