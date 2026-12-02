@@ -77,6 +77,14 @@ struct RadioVirtual : IRadioTelemetria {
 // Robô virtual montado
 // ---------------------------------------------------------------------------
 
+static ParametrosExecutor parametrosExecutorMundoVirtual() {
+    ParametrosExecutor p = ExecutorMovimentoRobo::parametrosPadrao();
+    // O MundoVirtual simula piso ideal sem deslizamento (escala linear 1.0).
+    p.alvoAvancoPulsos = Odometria::pulsosParaMm((float)CELULA_MM);
+    p.compensacaoLargadaPulsos = Odometria::pulsosParaMm(COMPENSACAO_LARGADA_MM);
+    return p;
+}
+
 struct RoboVirtual {
     SimuladorLabirinto sim;  // só as paredes verdadeiras; quem se move é o MundoVirtual
     MundoVirtual mundo;
@@ -95,7 +103,7 @@ struct RoboVirtual {
         : sim(SimuladorLabirinto::LINHAS_MAX),
           mundo(sim, pm),
           motores(mundo, false, false),
-          exec(motores, odo, mundo),
+          exec(motores, odo, mundo, parametrosExecutorMundoVirtual()),
           ciclo(DependenciasProva{botao, mundo, mundo, bat, led, motores, odo, exec, &radio, nullptr}),
           t(0) {
         TEST_ASSERT_TRUE(carregarPista(pista, sim));

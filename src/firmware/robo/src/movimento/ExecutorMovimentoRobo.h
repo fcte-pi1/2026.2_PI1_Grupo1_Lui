@@ -120,17 +120,17 @@ public:
         return p;
     }
 
-    // Controle de reta com autoridade lateral reforçada, banda morta contra micro-oscilação,
-    // monoparede com aprendizado dinâmico e rejeição de quina.
+    // Controle de reta suave: ganhos contidos para não sobre-compensar em monoparede,
+    // banda morta acima do ruído do VL53L0X e teto lateral de 72 mm (evita puxar em aberturas/quinas).
     static ParametrosControleReta parametrosReta() {
         ParametrosControleReta r = ControleReta::parametrosPadrao();
-        r.kpParede = 1.4f;
-        r.kdParede = 0.45f;
-        r.limiteGiroMmS = 60.0f;
-        r.distMaxParedeMm = (float)LIMIAR_PAREDE_MM;
+        r.kpParede = 0.85f;
+        r.kdParede = 0.20f;
+        r.limiteGiroMmS = 35.0f;
+        r.distMaxParedeMm = 72.0f;
         r.usarMonoparede = true;
         r.saltoMaxParedeMm = 18.0f;
-        r.bandaMortaMm = 1.5f;
+        r.bandaMortaMm = 3.0f;
         return r;
     }
 

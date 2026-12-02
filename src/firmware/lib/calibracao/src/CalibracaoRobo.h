@@ -12,8 +12,8 @@
 // --- Dimensoes mecanicas e odometria (Fase 0 e Fase 4.1) ---
 constexpr float CAL_RODA_DIAMETRO_MM = 23.0f;         // Diametro efetivo no piso (ajustado no [4]: 177 mm -> 180 mm)
 constexpr uint16_t CAL_ENCODER_PULSOS_POR_VOLTA = 141; // Medido em bancada: 5 voltas (Esq=-715, Dir=-690, media 140.5 pulsos/volta)
-constexpr float CAL_BITOLA_MM = 110.0f;               // Distancia centro-a-centro dos pneus (mm)
-constexpr float CAL_ODOM_ESCALA_RETO = 1.0f;          // Fator empirico real/medido em linha reta
+constexpr float CAL_BITOLA_MM = 109.0f;               // Distancia centro-a-centro dos pneus (mm; ajuste fino em pista)
+constexpr float CAL_ODOM_ESCALA_RETO = 0.95f;         // Fator empirico real/medido em linha reta (ajuste fino em pista)
 constexpr float CAL_COMPENSACAO_LARGADA_MM = 0.0f;    // Deslocamento extra na largada em A1 (mm)
 
 // --- Sentidos de montagem (Fase 2.1 e Fase 3.1) ---

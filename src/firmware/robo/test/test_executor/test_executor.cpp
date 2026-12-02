@@ -138,7 +138,8 @@ void test_parametros_padrao_partem_do_hw_firm(void) {
     TEST_ASSERT_EQUAL_UINT32(200, p.tempoFreioMs);
     TEST_ASSERT_EQUAL_UINT16(DIST_MINIMA_SEGURA_MM, p.distMinimaSeguraMm);
     TEST_ASSERT_EQUAL_UINT16(DIST_ENCOSTO_FRONTAL_MM, p.distEncostoFrontalMm);
-    TEST_ASSERT_EQUAL_FLOAT((float)LIMIAR_PAREDE_MM, ExecutorMovimentoRobo::parametrosReta().distMaxParedeMm);
+    TEST_ASSERT_TRUE(ExecutorMovimentoRobo::parametrosReta().distMaxParedeMm <= (float)LIMIAR_PAREDE_MM);
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 72.0f, ExecutorMovimentoRobo::parametrosReta().distMaxParedeMm);
     TEST_ASSERT_EQUAL_UINT32(2000, ExecutorMovimentoRobo::parametrosCurva(p).tempoLimiteMs);
 }
 
@@ -218,7 +219,7 @@ void test_avanco_termina_pela_odometria_em_uma_celula(void) {
     Bancada b;
     TEST_ASSERT_TRUE(b.exec.iniciarAvanco(0));
     TEST_ASSERT_EQUAL(MOV_CONCLUIDO, b.rodar());
-    TEST_ASSERT_FLOAT_WITHIN(4.0f, (float)CELULA_MM, b.odo.deslocamentoMm());
+    TEST_ASSERT_FLOAT_WITHIN(4.0f, (float)CELULA_MM * ODOM_ESCALA_RETO, b.odo.deslocamentoMm());
     TEST_ASSERT_FLOAT_WITHIN(2.0f, 0.0f, b.odo.rumoGraus());  // centrado, sem desvio
     TEST_ASSERT_TRUE(b.ponte.maiorPwm <= PWM_MAXIMO_MOVIMENTO);
     TEST_ASSERT_TRUE(b.t - b.ultimoMovimentoMs >= 200);
@@ -478,12 +479,12 @@ void test_compensacao_de_largada_vale_apenas_no_primeiro_avanco(void) {
     TEST_ASSERT_TRUE(exec.iniciarAvanco(t));
     TEST_ASSERT_EQUAL(MOV_CONCLUIDO, rodarMov());
     const float dist1 = odo.deslocamentoMm();
-    TEST_ASSERT_FLOAT_WITHIN(5.0f, (float)CELULA_MM + 40.0f, dist1);
+    TEST_ASSERT_FLOAT_WITHIN(5.0f, (float)CELULA_MM * ODOM_ESCALA_RETO + 40.0f, dist1);
 
     TEST_ASSERT_TRUE(exec.iniciarAvanco(t));
     TEST_ASSERT_EQUAL(MOV_CONCLUIDO, rodarMov());
     const float dist2 = odo.deslocamentoMm() - dist1;
-    TEST_ASSERT_FLOAT_WITHIN(5.0f, (float)CELULA_MM, dist2);
+    TEST_ASSERT_FLOAT_WITHIN(5.0f, (float)CELULA_MM * ODOM_ESCALA_RETO, dist2);
 }
 
 void test_alinhamento_traseiro_encosta_zera_rumo_e_compensa_proximo_avanco(void) {
@@ -542,7 +543,7 @@ void test_alinhamento_traseiro_encosta_zera_rumo_e_compensa_proximo_avanco(void)
     }
     TEST_ASSERT_EQUAL(MOV_CONCLUIDO, r);
     const float centroFinalMm = (posEsqMm + posDirMm) / 2.0f;
-    TEST_ASSERT_FLOAT_WITHIN(5.0f, (float)CELULA_MM, centroFinalMm);
+    TEST_ASSERT_FLOAT_WITHIN(5.0f, (float)CELULA_MM * ODOM_ESCALA_RETO, centroFinalMm);
 }
 
 void test_recuo_desatolamento_recua_reto_e_ajusta_proximo_avanco(void) {
@@ -569,10 +570,10 @@ void test_recuo_desatolamento_recua_reto_e_ajusta_proximo_avanco(void) {
     const float recuadoMm = posAntesRecuo - b.odo.deslocamentoMm();
     TEST_ASSERT_FLOAT_WITHIN(6.0f, 30.0f, recuadoMm);
 
-    // Na nova tentativa de avanço, desconta o deslocamento líquido restante e fecha 180 mm totais.
+    // Na nova tentativa de avanço, desconta o deslocamento líquido restante e fecha o alvo da célula.
     TEST_ASSERT_TRUE(b.exec.iniciarAvanco(b.t));
     TEST_ASSERT_EQUAL(MOV_CONCLUIDO, b.rodar());
-    TEST_ASSERT_FLOAT_WITHIN(6.0f, (float)CELULA_MM, b.odo.deslocamentoMm());
+    TEST_ASSERT_FLOAT_WITHIN(6.0f, (float)CELULA_MM * ODOM_ESCALA_RETO, b.odo.deslocamentoMm());
 }
 
 void test_rampa_suave_na_curva_e_no_recuo_evita_degrau_inicial(void) {
