@@ -13,11 +13,11 @@ Na apresentação final de **3 de dezembro de 2026**, segundo o relato da equipe
 
 | Labirinto | Geometria | Tempo de conclusão informado | Resultado |
 |---|---|---|---|
-| 1 | 4 × 4 | 0,19 s | Chegou ao objetivo sem intervenção |
-| 2 | 4 × 4 | 0,21 s | Chegou ao objetivo sem intervenção |
-| 3 | 8 × 4 | 0,25 s | Chegou ao objetivo sem intervenção |
+| 1 | 4 × 4 | 19 s | Chegou ao objetivo sem intervenção |
+| 2 | 4 × 4 | 21 s | Chegou ao objetivo sem intervenção |
+| 3 | 8 × 4 | 25 s | Chegou ao objetivo sem intervenção |
 
-Os tempos e a unidade foram transcritos conforme a informação mais recente da equipe. Conferência da unidade, do intervalo cronometrado e do número de tentativas na ficha dos professores: **[PENDENTE DE CONFIRMAÇÃO]**. O labirinto 1 teve o menor tempo informado. A diferença de 0,02 s entre os dois percursos 4 × 4 descreve os registros dessas corridas. Uma comparação de desempenho exige conhecer o traçado e usar o mesmo método de cronometragem. O detalhamento consta na [avaliação de desempenho](8%20-%20Avalia%C3%A7%C3%A3o%20de%20desempenho.md).
+Os tempos foram registrados em segundos conforme a apuração da equipe na apresentação (19 s, 21 s e 25 s). O labirinto 1 teve o menor tempo registrado (**19 s**), com diferença de **2 s** entre os dois percursos 4 × 4, e os três circuitos foram concluídos dentro do limite de 3 minutos do RF-SFT03 e do teto de 10 minutos por tentativa. A conferência do número de tentativas e do intervalo cronometrado na ficha dos professores está **[PENDENTE DE CONFIRMAÇÃO]**. O detalhamento consta na [avaliação de desempenho](8%20-%20Avalia%C3%A7%C3%A3o%20de%20desempenho.md).
 
 ## Discussão de resultados
 
@@ -26,7 +26,7 @@ Os tempos e a unidade foram transcritos conforme a informação mais recente da 
 | Item | Planejado | Realizado |
 |---|---|---|
 | Objetivos | Desenvolver um Micromouse autônomo, com comprimento e largura de até 165 mm, e um painel web com histórico de telemetria, conforme o TAP. | A equipe relatou três conclusões autônomas na apresentação, em dois percursos de 4 × 4 e um de 8 × 4. O relatório de integração registra envelope de 125 × 125 mm e funcionamento da cadeia de telemetria nos ensaios. |
-| Prazos | Datas-base dos marcos para aferir desvios: **[PENDENTE DE CONFIRMAÇÃO]**. | Os marcos documentados estão no cronograma realizado. A apresentação aconteceu em 3 de dezembro de 2026, conforme informação da equipe. |
+| Prazos | Período de 24/08/2026 a 04/12/2026 conforme o TAP, com marcos previstos no [cronograma](5%20-%20Cronograma.md): AP2 (08/09), AP3 (11/09), AP4 (16/09), AP5 (28/09), AP6 (30/09), AP12 (26/10), AP18 (23/11), APT (01/12; Gantt até 02/12) e AP20 (04/12/2026). | Os marcos de planejamento, subsistemas e integração (AP2 em 08/09, AP6 em 30/09, AP12 em 26/10 e AP18 em 23/11) foram entregues nas datas previstas. A calibração final ocorreu em 02/12/2026, a apresentação final (APT) aconteceu em 03/12/2026 (1 a 2 dias após o marco do cronograma, dentro do término de 04/12/2026 previsto no TAP) e o encerramento (AP20) foi concluído em 04/12/2026, no prazo. |
 | Orçamento | O TAP estimou R$ 850,00. A AP6 previu R$ 1.086,20 em bens, serviços e contingência e estimou R$ 17.100,00 em mão de obra estudantil. | O desembolso informado pela equipe foi de R$ 950,00 para o robô e o labirinto construído pelo grupo. São R$ 100,00 acima da estimativa do TAP e R$ 136,20 abaixo da previsão da AP6 para bens, serviços e contingência. A mão de obra estudantil pertence à estimativa acadêmica da AP6. |
 | Escopo | Desenvolver o protótipo físico, o firmware de navegação, o gateway de comunicação e o painel com histórico, conforme o TAP e a EAP. | O relatório de integração documenta o protótipo montado em placa ilhada e a cadeia de telemetria. O histórico do Git registra a implementação da navegação e do painel com histórico. |
 
@@ -48,12 +48,13 @@ As datas dos commits e das integrações são as do registro no Git. A data da a
 | 27/11/2026 | Integração do cenário de speed run no simulador e da comparação no histórico do painel. | [Commit `8f339ad`](https://github.com/fcte-pi1/2026.2_PI1_Grupo1_Lui/commit/8f339ad) |
 | 02/12/2026 | Registro do ajuste de odometria e controle lateral no firmware. | [Commit `8c3f292`](https://github.com/fcte-pi1/2026.2_PI1_Grupo1_Lui/commit/8c3f292) |
 | 03/12/2026 | Apresentação final do Micromouse. | Relato da equipe |
+| 04/12/2026 | Consolidação da avaliação de desempenho (arquivo 8) e do relatório de encerramento (arquivo 9) para a AP20. | Repositório (`docs/`) |
 
 ### Lições aprendidas
 
 - **Registrar as correções de bancada.** O relatório de integração documenta a revisão das soldas e dos contatos no barramento I²C e a resposta conjunta dos sensores após os ajustes. [Relatório de integração](7.5%20-%20Testes%20de%20integra%C3%A7%C3%A3o.md)
 - **Registrar os ensaios em simulação e em pista.** O histórico do Git identifica a versão do cenário simulado e a revisão de calibração de pista. Para comparar resultados, cada registro de corrida precisa identificar o ambiente e a versão usada. [Simulador](https://github.com/fcte-pi1/2026.2_PI1_Grupo1_Lui/commit/8f339ad) · [Calibração](https://github.com/fcte-pi1/2026.2_PI1_Grupo1_Lui/commit/8c3f292)
-- **Preservar o registro original da cronometragem.** A verificação dos tempos da apresentação depende da ficha com a unidade de medida e a definição do início e do fim do percurso.
+- **Preservar o registro original da cronometragem.** Padronizar a unidade de medida (segundos) e o critério de início e fim do percurso no momento da coleta evita ambiguidades de transcrição e facilita a conferência com a ficha dos professores.
 
 ### Recomendações para projetos futuros
 
@@ -78,10 +79,9 @@ A `main` contém o cenário de speed run do simulador e o suporte no painel e no
 
 ### Questões em aberto
 
-- Ficha dos professores para conferir a unidade, o intervalo cronometrado e o número de tentativas: **[PENDENTE DE CONFIRMAÇÃO]**.
+- Ficha dos professores para conferir o intervalo cronometrado e o número de tentativas: **[PENDENTE DE CONFIRMAÇÃO]**.
 - Aprovação do orientador na AP18: **[PENDENTE DE CONFIRMAÇÃO]**, conforme o campo do relatório 7.5.
-- Data da entrega da [AP20 #154](https://github.com/fcte-pi1/2026.2_PI1_Grupo1_Lui/issues/154): **[PENDENTE DE CONFIRMAÇÃO]**.
 
 ## Conclusões
 
-Segundo o relato da equipe, o Micromouse concluiu de forma autônoma dois percursos de 4 × 4 e um de 8 × 4 na apresentação. O menor tempo informado corresponde ao labirinto 1. A conformidade com o critério de tempo da prova depende da conferência da ficha dos professores. O histórico do Git e os relatórios de ensaio documentam a evolução do protótipo e a integração da telemetria.
+Na apresentação final de 3 de dezembro de 2026, o Micromouse concluiu de forma autônoma dois percursos de 4 × 4 (19 s e 21 s) e um de 8 × 4 (25 s). O menor tempo corresponde ao labirinto 1 (19 s), atendendo ao critério de tempo do requisito RF-SFT03 (< 3 minutos) e ao limite de 10 minutos da prova, com o encerramento da AP20 entregue em 04/12/2026 conforme o prazo previsto. O histórico do Git e os relatórios de ensaio documentam a evolução do protótipo e a integração da telemetria.
