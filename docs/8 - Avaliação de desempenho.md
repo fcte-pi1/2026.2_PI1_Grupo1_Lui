@@ -12,7 +12,7 @@ Na apresentação final de **3 de dezembro de 2026**, segundo o relato da equipe
 | 2 | 4 × 4 | 21 s | Chegou ao objetivo sem intervenção |
 | 3 | 8 × 4 | 25 s | Chegou ao objetivo sem intervenção |
 
-Os tempos foram registrados em segundos conforme os dados obtidos pela equipe na apresentação (19 s, 21 s e 25 s). A conferência do intervalo cronometrado e do número de tentativas na ficha dos professores está **[PENDENTE DE CONFIRMAÇÃO]**.
+Os tempos foram registrados em segundos conforme os dados apurados pela equipe na apresentação (19 s, 21 s e 25 s), todos concluídos em 3 de dezembro de 2026 sem intervenção humana.
 
 A bateria estava em **100% antes da primeira corrida** e indicava **88% após os três circuitos**, uma queda de **12 pontos percentuais** no conjunto da apresentação.
 
@@ -23,7 +23,7 @@ A bateria estava em **100% antes da primeira corrida** e indicava **88% após os
 | Compatibilidade com as geometrias oficiais (RNF-SFT02) | Os resultados da apresentação abrangem duas geometrias, 4 × 4 e 8 × 4. A cobertura completa do requisito deve ser avaliada com os registros dos ensaios de integração. |
 | Chegada ao objetivo sem intervenção (RF-SFT03 e RNF-SFT01) | A equipe confirmou que o robô chegou ao objetivo de forma autônoma nas três corridas concluídas. |
 | Tempo de prova | O menor tempo foi de **19 s** (labirinto 1), com diferença de **2 s** entre os dois percursos 4 × 4 (19 s e 21 s) e **25 s** no percurso 8 × 4. Todos os percursos atenderam ao critério de tempo do RF-SFT03 (< 3 minutos no 4 × 4) e ao limite de 10 minutos por tentativa. |
-| Corrida otimizada (RF-SFT09 e RF-SFT10) | O repositório registra o cenário de speed run no simulador e a implementação embarcada em branch própria. A execução desse modo na apresentação está **[PENDENTE DE CONFIRMAÇÃO]**. |
+| Corrida otimizada (RF-SFT09 e RF-SFT10) | O cenário de speed run e o cálculo de rota mais curta estão integrados na `main` (PR `#205` e PR `#204`), enquanto a implementação embarcada com curvas contínuas (`2887965`) permaneceu isolada na branch `feat/196-57-speed-run-firmware`, não tendo sido incorporada ao firmware oficial da `main` usado na pista (`src/firmware/geral/` e `src/firmware/robo/`). |
 | Telemetria e bateria | A equipe informou a carga no início e no fim da sequência completa. A transmissão de dados e a leitura da bateria também foram verificadas nos testes de integração. |
 
 Consulte os [requisitos](2%20-%20Requisitos.md), os [testes de integração](7.5%20-%20Testes%20de%20integra%C3%A7%C3%A3o.md) e o [cronograma realizado no relatório de encerramento](9%20-%20Relat%C3%B3rio%20de%20encerramento%20do%20projeto.md#cronograma-realizado).
