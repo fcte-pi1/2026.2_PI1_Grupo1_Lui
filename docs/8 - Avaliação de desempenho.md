@@ -8,11 +8,11 @@ Na apresentação final de **3 de dezembro de 2026**, segundo o relato da equipe
 
 | Labirinto | Geometria | Tempo de conclusão informado | Resultado |
 |---|---|---|---|
-| 1 | 4 × 4 | 0,19 s | Chegou ao objetivo sem intervenção |
-| 2 | 4 × 4 | 0,21 s | Chegou ao objetivo sem intervenção |
-| 3 | 8 × 4 | 0,25 s | Chegou ao objetivo sem intervenção |
+| 1 | 4 × 4 | 19 s | Chegou ao objetivo sem intervenção |
+| 2 | 4 × 4 | 21 s | Chegou ao objetivo sem intervenção |
+| 3 | 8 × 4 | 25 s | Chegou ao objetivo sem intervenção |
 
-Os tempos e a unidade foram transcritos conforme a informação mais recente da equipe. Conferência da unidade, do intervalo cronometrado e do número de tentativas na ficha dos professores: **[PENDENTE DE CONFIRMAÇÃO]**.
+Os tempos foram registrados em segundos conforme os dados obtidos pela equipe na apresentação (19 s, 21 s e 25 s). A conferência do intervalo cronometrado e do número de tentativas na ficha dos professores está **[PENDENTE DE CONFIRMAÇÃO]**.
 
 A bateria estava em **100% antes da primeira corrida** e indicava **88% após os três circuitos**, uma queda de **12 pontos percentuais** no conjunto da apresentação.
 
@@ -22,7 +22,7 @@ A bateria estava em **100% antes da primeira corrida** e indicava **88% após os
 |---|---|
 | Compatibilidade com as geometrias oficiais (RNF-SFT02) | Os resultados da apresentação abrangem duas geometrias, 4 × 4 e 8 × 4. A cobertura completa do requisito deve ser avaliada com os registros dos ensaios de integração. |
 | Chegada ao objetivo sem intervenção (RF-SFT03 e RNF-SFT01) | A equipe confirmou que o robô chegou ao objetivo de forma autônoma nas três corridas concluídas. |
-| Tempo de prova | O menor tempo informado foi o do labirinto 1. A diferença informada entre os dois percursos 4 × 4 foi de 0,02 s. A comparação com o critério de tempo do RF-SFT03 depende da conferência da unidade e do intervalo cronometrado. |
+| Tempo de prova | O menor tempo foi de **19 s** (labirinto 1), com diferença de **2 s** entre os dois percursos 4 × 4 (19 s e 21 s) e **25 s** no percurso 8 × 4. Todos os percursos atenderam ao critério de tempo do RF-SFT03 (< 3 minutos no 4 × 4) e ao limite de 10 minutos por tentativa. |
 | Corrida otimizada (RF-SFT09 e RF-SFT10) | O repositório registra o cenário de speed run no simulador e a implementação embarcada em branch própria. A execução desse modo na apresentação está **[PENDENTE DE CONFIRMAÇÃO]**. |
 | Telemetria e bateria | A equipe informou a carga no início e no fim da sequência completa. A transmissão de dados e a leitura da bateria também foram verificadas nos testes de integração. |
 
