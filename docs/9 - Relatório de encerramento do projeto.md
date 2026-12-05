@@ -17,7 +17,7 @@ Na apresentação final de **3 de dezembro de 2026**, segundo o relato da equipe
 | 2 | 4 × 4 | 21 s | Chegou ao objetivo sem intervenção |
 | 3 | 8 × 4 | 25 s | Chegou ao objetivo sem intervenção |
 
-Os tempos foram registrados em segundos conforme a apuração da equipe na apresentação (19 s, 21 s e 25 s). O labirinto 1 teve o menor tempo registrado (**19 s**), com diferença de **2 s** entre os dois percursos 4 × 4, e os três circuitos foram concluídos dentro do limite de 3 minutos do RF-SFT03 e do teto de 10 minutos por tentativa. A conferência do número de tentativas e do intervalo cronometrado na ficha dos professores está **[PENDENTE DE CONFIRMAÇÃO]**. O detalhamento consta na [avaliação de desempenho](8%20-%20Avalia%C3%A7%C3%A3o%20de%20desempenho.md).
+Os tempos foram registrados em segundos conforme a apuração da equipe na apresentação (19 s, 21 s e 25 s). O labirinto 1 teve o menor tempo registrado (**19 s**), com diferença de **2 s** entre os dois percursos 4 × 4, e os três circuitos foram concluídos dentro do limite de 3 minutos do RF-SFT03 e do teto de 10 minutos por tentativa. O detalhamento consta na [avaliação de desempenho](8%20-%20Avalia%C3%A7%C3%A3o%20de%20desempenho.md).
 
 ## Discussão de resultados
 
@@ -73,14 +73,15 @@ As datas dos commits e das integrações são as do registro no Git. A data da a
 
 ### Versão do firmware e corrida otimizada
 
-O repositório identifica `src/firmware/robo/` como firmware oficial de prova e documenta `src/firmware/geral/` como a variante que combina navegação autônoma e funções de bancada. A versão gravada no ESP32 para a apresentação está **[PENDENTE DE CONFIRMAÇÃO]**. [Documentação dos firmwares](https://github.com/fcte-pi1/2026.2_PI1_Grupo1_Lui/blob/e229faf/src/firmware/README.md)
+O repositório identifica `src/firmware/robo/` como firmware oficial de prova e documenta `src/firmware/geral/` (ambiente padrão `esp32dev`, com `CAL_BITOLA_MM = 109.0f` e `CAL_ODOM_ESCALA_RETO = 0.95f` validado nos três labirintos oficiais no commit `8c3f292`, além das variantes `geral-alto` `0.96` e `geral-baixo` `0.94` do commit `306d262`) como o binário unificado usado em pista e bancada, em conjunto com `src/firmware/gateway/` (`esp8266`). [Documentação dos firmwares](https://github.com/fcte-pi1/2026.2_PI1_Grupo1_Lui/blob/e229faf/src/firmware/README.md) · [Calibração final `8c3f292`](https://github.com/fcte-pi1/2026.2_PI1_Grupo1_Lui/commit/8c3f292)
 
-A `main` contém o cenário de speed run do simulador e o suporte no painel e no histórico. A implementação embarcada com curvas contínuas está no commit `2887965` da branch `feat/196-57-speed-run-firmware`. A execução física desse modo na apresentação está **[PENDENTE DE CONFIRMAÇÃO]**. [Simulador e painel #205](https://github.com/fcte-pi1/2026.2_PI1_Grupo1_Lui/pull/205) · [Implementação embarcada](https://github.com/fcte-pi1/2026.2_PI1_Grupo1_Lui/commit/2887965)
+A `main` contém o cálculo da rota mais curta (PR `#204`), o cenário de speed run do simulador e a comparação no histórico do painel (PR `#205`). A implementação embarcada com curvas contínuas permanece registrada no commit `2887965` da branch `feat/196-57-speed-run-firmware`, sem integração ao firmware oficial da `main` utilizado na pista. [Simulador e painel #205](https://github.com/fcte-pi1/2026.2_PI1_Grupo1_Lui/pull/205) · [Implementação embarcada](https://github.com/fcte-pi1/2026.2_PI1_Grupo1_Lui/commit/2887965)
 
 ### Questões em aberto
 
-- Ficha dos professores para conferir o intervalo cronometrado e o número de tentativas: **[PENDENTE DE CONFIRMAÇÃO]**.
-- Aprovação do orientador na AP18: **[PENDENTE DE CONFIRMAÇÃO]**, conforme o campo do relatório 7.5.
+- **Ausência de capacitores de filtragem no circuito físico:** conforme registrado em `AGENTS.md`, os capacitores externos (`470 µF`, `100 µF` e `100 nF`) não compõem a montagem física final, exigindo partida com rampa suave e `CAL_USAR_WALL_SQUARING = false` para evitar quedas de tensão sob pico de tração.
+- **Modo de largada espelhada (`D1 → A4/A8/A12`):** conforme documentado em `hw/CHECKLIST_POSICIONAMENTO_LABIRINTO.md`, a navegação atual opera com ponto de partida fixo em `A1`, ficando o modo espelhado como evolução futura.
+- **Incorporação do speed run embarcado na `main`:** a branch `feat/196-57-speed-run-firmware` (`2887965`) permanece como evolução futura separada da versão oficial validada na apresentação.
 
 ## Conclusões
 
